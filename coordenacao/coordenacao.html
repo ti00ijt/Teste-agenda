@@ -31,6 +31,25 @@
       alt="Colégio Global"
     >
 
+    <!-- Resumo das mensagens aguardando aprovação -->
+    <nav class="coord-notificacoes" aria-label="Notificações">
+      <span class="coord-notif-total" role="status">
+        <span aria-hidden="true">🔔</span>
+        <strong id="notif-total">…</strong>
+        <span id="notif-total-rotulo">notificações</span>
+      </span>
+
+      <a class="coord-notif-item" href="aprovacoes.html?tipo=tarefa">
+        Tarefas <span class="coord-notif-num" id="notif-tarefa">…</span>
+      </a>
+      <a class="coord-notif-item" href="aprovacoes.html?tipo=aviso">
+        Avisos <span class="coord-notif-num" id="notif-aviso">…</span>
+      </a>
+      <a class="coord-notif-item" href="aprovacoes.html?tipo=bilhete">
+        Bilhetes <span class="coord-notif-num" id="notif-bilhete">…</span>
+      </a>
+    </nav>
+
     <!-- Por enquanto, apenas retorna ao login -->
     <a id="botao-sair"  class="coord-sair acao-sair" >
       Sair

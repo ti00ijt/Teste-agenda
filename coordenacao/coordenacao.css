@@ -332,10 +332,76 @@ body.tela-coordenacao {
   }
 }
 
+/* Resumo de notificações no cabeçalho */
+.tela-coordenacao .coord-notificacoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.tela-coordenacao .coord-notif-total {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: #f2f2f2;
+  color: #333;
+  font-size: 14px;
+}
+
+.tela-coordenacao .coord-notif-total.tem-pendencia {
+  background: #c8102e;
+  color: #fff;
+}
+
+.tela-coordenacao .coord-notif-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid #e3e3e3;
+  border-radius: 999px;
+  color: #333;
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.tela-coordenacao .coord-notif-item:hover {
+  border-color: #c8102e;
+  color: #c8102e;
+}
+
+.tela-coordenacao .coord-notif-num {
+  min-width: 22px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: #eee;
+  font-weight: 700;
+  text-align: center;
+}
+
+.tela-coordenacao .coord-notif-num.tem-pendencia {
+  background: #fff5d6;
+  color: #735008;
+}
+
 /* Celular: menu fica acima do conteúdo */
 @media (max-width: 700px) {
   .tela-coordenacao .coord-cabecalho {
     padding: 16px;
+    flex-wrap: wrap;
+  }
+
+  .tela-coordenacao .coord-notificacoes {
+    order: 3;
+    width: 100%;
+    margin-left: 0;
+    justify-content: flex-start;
   }
 
   .tela-coordenacao .coord-layout {
