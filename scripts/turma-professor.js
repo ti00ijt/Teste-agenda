@@ -144,6 +144,10 @@ async function carregarTurmaSelecionada() {
     escreverMensagem.href =
       `nova-mensagem.html?${destino.toString()}`;
 
+    // Diário de classe da mesma combinação professor, matéria e turma.
+    document.querySelector("#abrir-diario").href =
+      `diario.html?${destino.toString()}`;
+
     mensagemAcesso.textContent = "";
     opcoesTurma.hidden = false;
     await carregarHistoricoTurma(vinculo.id, dadosAuth.user.id);

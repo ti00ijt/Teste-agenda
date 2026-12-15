@@ -1,0 +1,379 @@
+/* =========================================================
+   Diário de classe
+   Usado em: Professor/diario.html e coordenacao/bimestres.html
+   Pensado primeiro para o celular.
+   ========================================================= */
+
+.diario,
+.diario-barra,
+.diario-toast {
+  --d-vermelho: #c8102e;
+  --d-vermelho-claro: #fdecef;
+  --d-borda: #dddddd;
+  --d-texto: #333333;
+  --d-suave: #6b6b6b;
+  --d-verde: #1e7a3c;
+  --d-verde-claro: #e7f5ec;
+  --d-amarelo: #8a5a00;
+  --d-amarelo-claro: #fff4d6;
+  color: var(--d-texto);
+}
+
+.diario [hidden],
+.diario-barra[hidden] { display: none !important; }
+
+.diario .turma-abertura h1 { font-size: clamp(22px, 5vw, 32px); line-height: 1.2; }
+.diario .turma-abertura p { margin: 4px 0 0; }
+
+/* ---------- Bimestres (seletor) ---------- */
+.diario-bimestres {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 2px 0 6px;
+  margin: 16px 0 12px;
+  scrollbar-width: thin;
+}
+
+.diario-bimestres button {
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 6px 14px;
+  border: 1px solid var(--d-borda);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--d-texto);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.diario-bimestres button[aria-pressed="true"] {
+  border-color: var(--d-vermelho);
+  background: var(--d-vermelho);
+  color: #fff;
+}
+
+.diario-bimestres small {
+  display: block;
+  font-size: 11px;
+  opacity: 0.85;
+}
+
+/* ---------- Faixas de situação ---------- */
+.diario-faixa {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-radius: 4px;
+  font-size: 14px;
+}
+
+.diario-faixa.aberto { border: 1px solid #b8e0c5; background: var(--d-verde-claro); color: var(--d-verde); }
+.diario-faixa.fechado { border: 1px solid #f0d58a; background: var(--d-amarelo-claro); color: var(--d-amarelo); }
+.diario-faixa.erro { border: 1px solid #f3b6c0; background: var(--d-vermelho-claro); color: var(--d-vermelho); }
+
+/* ---------- Abas ---------- */
+.diario-abas {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 16px;
+  border-bottom: 2px solid var(--d-borda);
+}
+
+.diario-abas button {
+  margin-bottom: -2px;
+  padding: 10px 16px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: none;
+  color: var(--d-suave);
+  font: inherit;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.diario-abas button[aria-selected="true"] {
+  border-bottom-color: var(--d-vermelho);
+  color: var(--d-vermelho);
+}
+
+.diario-abas .icone { display: none; }
+
+/* ---------- Cartões e formulários ---------- */
+.diario-cartao {
+  margin-bottom: 16px;
+  padding: 16px;
+  border: 1px solid var(--d-borda);
+  background: #fff;
+}
+
+.diario-cartao h2 {
+  margin: 0 0 12px;
+  font-size: 18px;
+}
+
+.diario-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.diario-campo input,
+.diario-campo select,
+.diario-campo textarea {
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 10px;
+  border: 1px solid #bbb;
+  border-radius: 4px;
+  font: inherit;
+  font-weight: normal;
+}
+
+.diario-campo textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+
+.diario-linha {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.diario-dia {
+  display: grid;
+  grid-template-columns: 1fr 90px;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+
+.diario-ajuda {
+  margin: 6px 0 10px;
+  color: var(--d-suave);
+  font-size: 13px;
+}
+
+.diario-botao {
+  min-height: 44px;
+  padding: 10px 18px;
+  border: 1px solid var(--d-vermelho);
+  border-radius: 4px;
+  background: var(--d-vermelho);
+  color: #fff;
+  font: inherit;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.diario-botao.secundario { background: #fff; color: var(--d-vermelho); }
+.diario-botao.pequeno { min-height: 36px; padding: 6px 12px; font-size: 13px; }
+.diario-botao:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* ---------- Chamada ---------- */
+.diario-chamada-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.diario-placar { font-size: 14px; }
+.diario-placar .p { color: var(--d-verde); }
+.diario-placar .f { color: var(--d-vermelho); }
+.diario-placar .j { color: var(--d-amarelo); }
+
+.diario-alunos {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.diario-aluno {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--d-borda);
+  border-radius: 6px;
+  background: #fff;
+}
+
+.diario-aluno .num {
+  width: 26px;
+  color: var(--d-suave);
+  font-size: 13px;
+  text-align: right;
+}
+
+.diario-aluno .nome { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+
+.diario-estados {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.diario-estado {
+  min-width: 108px;
+  min-height: 44px;
+  border: 2px solid;
+  border-radius: 22px;
+  font: inherit;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.diario-estado.mini { min-width: 58px; padding: 0 8px; font-size: 15px; }
+.diario-estado.P { border-color: var(--d-verde); background: var(--d-verde-claro); color: var(--d-verde); }
+.diario-estado.F { border-color: var(--d-vermelho); background: var(--d-vermelho-claro); color: var(--d-vermelho); }
+.diario-estado.J { border-color: #d9a400; background: var(--d-amarelo-claro); color: var(--d-amarelo); }
+.diario-estado:disabled { cursor: default; opacity: 0.85; }
+
+/* ---------- Lista de aulas ---------- */
+.diario-aulas {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.diario-aulas li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--d-borda);
+}
+
+.diario-aulas .data { min-width: 64px; font-weight: bold; }
+.diario-aulas .data small { display: block; color: var(--d-suave); font-size: 12px; font-weight: normal; }
+.diario-aulas .info { flex: 1; min-width: 0; font-size: 14px; overflow-wrap: anywhere; white-space: pre-line; }
+.diario-aulas .faltas { color: var(--d-vermelho); font-size: 12px; }
+.diario-aulas .acoes { display: flex; flex-direction: column; gap: 6px; }
+
+.diario-selo {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #eee;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.diario-selo.pend { background: var(--d-amarelo-claro); color: var(--d-amarelo); }
+.diario-selo.ok { background: var(--d-verde-claro); color: var(--d-verde); }
+
+/* ---------- Barra de salvar ---------- */
+.diario-barra {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 20;
+  padding: 10px 16px;
+  border-top: 1px solid var(--d-borda);
+  background: #fff;
+  box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.diario-barra-conteudo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  max-width: 1140px;
+  margin: 0 auto;
+}
+
+.diario-barra span { color: var(--d-suave); font-size: 13px; }
+
+.diario-com-barra { padding-bottom: 90px; }
+
+.diario-toast {
+  position: fixed;
+  bottom: 96px;
+  left: 50%;
+  z-index: 30;
+  max-width: calc(100vw - 32px);
+  padding: 10px 16px;
+  border-radius: 6px;
+  background: #222;
+  color: #fff;
+  font-size: 14px;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-50%);
+  transition: opacity 0.2s;
+}
+
+.diario-toast.ver { opacity: 1; }
+
+/* ---------- Bimestres (coordenação) ---------- */
+.bim-lista {
+  display: grid;
+  gap: 12px;
+}
+
+.bim-item {
+  display: grid;
+  grid-template-columns: 120px 1fr 1fr auto;
+  align-items: end;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--d-borda);
+  border-radius: 6px;
+  background: #fff;
+}
+
+.bim-item h3 { margin: 0; font-size: 16px; }
+.bim-item .diario-selo { margin-top: 4px; }
+.bim-acoes { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* ---------- Celular ---------- */
+@media (max-width: 640px) {
+  .diario-linha { grid-template-columns: 1fr; }
+  .diario-cartao { padding: 12px; }
+  .diario-estado { min-width: 92px; }
+
+  /* Abas viram barra fixa embaixo, como num aplicativo. */
+  .diario-abas {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 25;
+    justify-content: space-around;
+    margin: 0;
+    padding: 2px 0 6px;
+    border-top: 1px solid var(--d-borda);
+    border-bottom: 0;
+    background: #fff;
+  }
+
+  .diario-abas button {
+    flex: 1;
+    margin: 0;
+    padding: 6px 2px;
+    border-top: 3px solid transparent;
+    border-bottom: 0;
+    font-size: 12px;
+  }
+
+  .diario-abas button[aria-selected="true"] { border-top-color: var(--d-vermelho); }
+  .diario-abas .icone { display: block; font-size: 20px; line-height: 1.2; }
+
+  .diario-barra { bottom: 58px; }
+  .diario-com-barra { padding-bottom: 150px; }
+  .diario-toast { bottom: 150px; }
+
+  .bim-item { grid-template-columns: 1fr 1fr; }
+  .bim-item > div:first-child, .bim-acoes { grid-column: 1 / -1; }
+}

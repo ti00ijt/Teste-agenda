@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Diário de classe | Colégio Global</title>
+
+  <link rel="stylesheet" href="../estilos/style.css">
+  <link rel="stylesheet" href="../estilos/acesso.css">
+  <link rel="stylesheet" href="../estilos/diario.css">
+</head>
+
+<body class="tela-turma" data-perfil="professor">
+
+  <header class="turma-cabecalho">
+    <div class="turma-container turma-topo">
+      <img
+        class="turma-logo"
+        src="../imagens/img.png"
+        alt="Colégio Global"
+      >
+
+      <nav class="turma-navegacao" aria-label="Navegação">
+        <a href="painel.professor.html" class="acao-voltar" id="voltar-turma">
+          ← Voltar
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="turma-container diario diario-com-barra" style="padding-top: 16px;">
+
+    <section class="turma-abertura" style="display: block; padding: 16px;" aria-labelledby="titulo-diario">
+      <p class="turma-categoria">ÁREA DO PROFESSOR • DIÁRIO DE CLASSE</p>
+      <h1 id="titulo-diario" style="margin: 4px 0;">Carregando...</h1>
+      <p id="detalhes-diario"></p>
+    </section>
+
+    <p id="mensagem-diario" class="diario-faixa erro" role="alert" hidden></p>
+
+    <div id="conteudo-diario" hidden>
+      <nav class="diario-bimestres" id="bimestres" aria-label="Bimestre"></nav>
+      <div id="faixa-bimestre"></div>
+
+      <nav class="diario-abas" role="tablist" aria-label="Seções do diário">
+        <button type="button" role="tab" data-aba="chamada" aria-selected="true">
+          <span class="icone" aria-hidden="true">✅</span>Chamada
+        </button>
+        <button type="button" role="tab" data-aba="conteudo" aria-selected="false">
+          <span class="icone" aria-hidden="true">📖</span>Conteúdo
+        </button>
+      </nav>
+
+      <!-- CHAMADA -->
+      <section id="aba-chamada" role="tabpanel" aria-label="Chamada">
+        <div class="diario-cartao">
+          <div class="diario-dia">
+            <label class="diario-campo">Data
+              <input type="date" id="ch-data">
+            </label>
+            <label class="diario-campo">Aulas
+              <select id="ch-qtd">
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+                <option value="4">4</option>
+              </select>
+            </label>
+          </div>
+          <p class="diario-ajuda" id="ch-situacao"></p>
+
+          <div class="diario-chamada-topo">
+            <span class="diario-placar" id="placar" role="status"></span>
+            <button class="diario-botao secundario pequeno" id="todos-presentes" type="button">
+              Todos presentes
+            </button>
+          </div>
+          <p class="diario-ajuda">
+            Toque no botão do aluno para trocar entre <b>Presente</b> e <b>Falta</b>.
+            Com 2 ou mais aulas no dia, marque cada aula separadamente.
+          </p>
+          <p id="ch-mensagem" role="status" aria-live="polite"></p>
+          <ul class="diario-alunos" id="lista-chamada"></ul>
+        </div>
+      </section>
+
+      <!-- CONTEÚDO -->
+      <section id="aba-conteudo" role="tabpanel" aria-label="Conteúdo" hidden>
+        <div class="diario-cartao" id="form-conteudo">
+          <h2>Conteúdo da aula</h2>
+          <div class="diario-linha">
+            <label class="diario-campo">Data
+              <input type="date" id="ct-data">
+            </label>
+            <label class="diario-campo">Nº de aulas no dia
+              <select id="ct-qtd">
+                <option value="1">1 aula</option>
+                <option value="2">2 aulas (geminada)</option>
+                <option value="3">3 aulas</option>
+                <option value="4">4 aulas</option>
+              </select>
+            </label>
+          </div>
+          <label class="diario-campo">O que foi trabalhado
+            <textarea id="ct-texto" maxlength="5000"
+              placeholder="Ex.: Equações do 1º grau — exercícios p. 52"></textarea>
+          </label>
+          <p class="diario-ajuda" id="ct-situacao"></p>
+        </div>
+
+        <div class="diario-cartao">
+          <h2>Aulas do bimestre <span class="diario-selo" id="qtd-aulas"></span></h2>
+          <p id="aulas-mensagem" role="status" aria-live="polite"></p>
+          <ul class="diario-aulas" id="lista-aulas"></ul>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div class="diario-barra" id="barra-salvar" hidden>
+    <div class="diario-barra-conteudo">
+      <span id="barra-texto">Tudo salvo</span>
+      <button class="diario-botao" id="botao-salvar" type="button" disabled>Salvar</button>
+    </div>
+  </div>
+
+  <div class="diario-toast" id="toast" role="status" aria-live="polite"></div>
+
+  <footer class="turma-rodape">
+    Colégio Global • Educação unitária
+  </footer>
+
+  <script type="module" src="../scripts/diario.js"></script>
+  <script type="module" src="../scripts/verificar-acesso.js?v=20261016-acesso"></script>
+</body>
+</html>

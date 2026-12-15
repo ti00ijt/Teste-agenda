@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Bimestres | Colégio Global</title>
+
+  <link rel="stylesheet" href="coordenacao.css">
+  <link rel="stylesheet" href="../estilos/diario.css">
+</head>
+
+<!-- Coordenação define as datas e fecha/reabre; secretaria só consulta. -->
+<body class="tela-cadastro-aluno" data-perfil="coordenacao secretaria">
+
+  <header class="cadaluno-cabecalho">
+    <div class="cadaluno-container cadaluno-topo">
+      <img
+        class="cadaluno-logo"
+        src="../imagens/img.png"
+        alt="Colégio Global"
+      >
+
+      <nav aria-label="Navegação">
+        <a href="coordenacao.html" class="cadaluno-voltar acao-voltar">
+          Voltar
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="cadaluno-container cadaluno-conteudo diario">
+
+    <h1>Bimestres</h1>
+    <p class="cadaluno-descricao">
+      As datas valem para todas as turmas do ano e definem em qual bimestre
+      cai cada aula do diário de classe. Com o bimestre <strong>fechado</strong>,
+      o professor só consulta; a coordenação ainda pode corrigir.
+    </p>
+
+    <section class="cadaluno-cartao" aria-labelledby="titulo-bimestres">
+      <div class="cadaluno-lista-topo">
+        <h2 id="titulo-bimestres">Ano letivo</h2>
+        <div class="diario-campo">
+          <select id="ano-letivo" aria-label="Ano letivo"></select>
+        </div>
+      </div>
+
+      <p id="mensagem-bimestres" role="status" aria-live="polite">Carregando...</p>
+
+      <div class="bim-lista" id="lista-bimestres"></div>
+    </section>
+  </main>
+
+  <footer class="cadaluno-rodape">
+    Colégio Global • Educação unitária
+  </footer>
+
+  <div class="diario-toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="../scripts/bimestres.js"></script>
+  <script type="module" src="../scripts/verificar-acesso.js"></script>
+</body>
+</html>
