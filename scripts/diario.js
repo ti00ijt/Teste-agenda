@@ -1,4 +1,5 @@
 import { supabase } from "./supabase.js";
+import { obterPerfilAtual } from "./permissoes.js";
 
 // Diário de classe do professor (etapa 1: chamada e conteúdo).
 // Um diário por vínculo professor + matéria + turma (?vinculo_turma=...).
@@ -44,6 +45,7 @@ const el = {
 
 const estado = {
   vinculoId: null,
+  perfil: "professor",
   bimestres: [],
   bimestre: null,
   aulas: [],
@@ -116,8 +118,11 @@ function bimestreFuturo() {
   return estado.bimestre.data_inicio > hoje();
 }
 
+// Secretaria só consulta. Coordenação corrige mesmo com o bimestre fechado.
+// Professor lança só com o bimestre aberto. Ninguém lança em bimestre futuro.
 function podeEditar() {
-  return !estado.bimestre.fechado && !bimestreFuturo();
+  if (estado.perfil === "secretaria" || bimestreFuturo()) return false;
+  return estado.perfil === "coordenacao" || !estado.bimestre.fechado;
 }
 
 function dataPadrao() {
@@ -132,14 +137,16 @@ function aulaDoDia(data) {
 // Notas: avaliações podem ter data futura dentro do bimestre,
 // então só o bimestre fechado impede o lançamento.
 function podeEditarNotas() {
-  return !estado.bimestre.fechado;
+  if (estado.perfil === "secretaria") return false;
+  return estado.perfil === "coordenacao" || !estado.bimestre.fechado;
 }
 
 function marcarSujo(sujo = true) {
   estado.sujo = sujo;
-  el.barra.hidden = estado.aba === "notas"
-    ? !(podeEditarNotas() && estado.avaliacaoId)
-    : !podeEditar();
+  el.barra.hidden =
+    estado.aba === "notas" ? !(podeEditarNotas() && estado.avaliacaoId)
+    : estado.aba === "chamada" || estado.aba === "conteudo" ? !podeEditar()
+    : true; // Observações e Resumo não usam a barra.
   el.barraTexto.textContent = sujo ? "Alterações ainda não salvas" : "Tudo salvo";
   el.salvar.disabled = !sujo || estado.salvando;
 }
@@ -163,21 +170,32 @@ async function iniciar() {
   }
 
   estado.vinculoId = vinculoId;
-  el.voltar.href = `turma-professor.html?vinculo_turma=${encodeURIComponent(vinculoId)}`;
 
   try {
     const { data: auth, error: erroAuth } = await supabase.auth.getUser();
     if (erroAuth) throw erroAuth;
     if (!auth.user) return; // verificar-acesso.js leva ao login.
 
-    const { data: professor, error: erroProfessor } = await supabase
-      .from("professores")
-      .select("id, nome")
-      .eq("usuario_id", auth.user.id)
-      .eq("ativo", true)
-      .maybeSingle();
+    estado.perfil = await obterPerfilAtual();
+    const equipe = estado.perfil === "coordenacao" || estado.perfil === "secretaria";
 
-    if (erroProfessor) throw erroProfessor;
+    $("#categoria-diario").textContent =
+      { professor: "ÁREA DO PROFESSOR", coordenacao: "COORDENAÇÃO", secretaria: "SECRETARIA" }[estado.perfil] +
+      " • DIÁRIO DE CLASSE";
+    $("#ajuda-justificada").hidden = estado.perfil !== "coordenacao";
+
+    let professorConectado = null;
+    if (!equipe) {
+      const { data, error } = await supabase
+        .from("professores")
+        .select("id, nome")
+        .eq("usuario_id", auth.user.id)
+        .eq("ativo", true)
+        .maybeSingle();
+
+      if (error) throw error;
+      professorConectado = data;
+    }
 
     const { data: vinculo, error: erroVinculo } = await supabase
       .from("professor_materia_turmas")
@@ -186,6 +204,7 @@ async function iniciar() {
         turma:turmas ( id, nome, ensino, periodo, ano_letivo, ativo ),
         professor_materia:professor_materias (
           professor_id,
+          professor:professores ( nome ),
           materia:materias ( nome, ativo )
         )
       `)
@@ -198,16 +217,26 @@ async function iniciar() {
     const turma = vinculo?.turma;
     const materia = vinculo?.professor_materia?.materia;
 
-    if (!professor || !vinculo || vinculo.professor_materia?.professor_id !== professor.id ||
-        !turma?.ativo || !materia?.ativo) {
+    el.voltar.href = equipe
+      ? `../coordenacao/diarios.html${turma ? `?turma=${encodeURIComponent(turma.id)}` : ""}`
+      : `turma-professor.html?vinculo_turma=${encodeURIComponent(vinculoId)}`;
+
+    const donoOk = equipe || (professorConectado &&
+      vinculo?.professor_materia?.professor_id === professorConectado.id);
+
+    if (!vinculo || !donoOk || !turma?.ativo || !materia?.ativo) {
       el.titulo.textContent = "Diário indisponível";
-      mostrarErro("Este diário não está disponível para você. Volte ao painel ou procure a coordenação.");
+      mostrarErro(equipe
+        ? "Este diário não está disponível. Volte à lista de diários."
+        : "Este diário não está disponível para você. Volte ao painel ou procure a coordenação.");
       return;
     }
 
+    const nomeProfessor = vinculo.professor_materia?.professor?.nome ?? professorConectado?.nome ?? "—";
+
     el.titulo.textContent = `${turma.nome} — ${materia.nome}`;
     el.detalhes.textContent =
-      `Professor(a): ${professor.nome} • ${ENSINOS[turma.ensino] ?? turma.ensino} • ` +
+      `Professor(a): ${nomeProfessor} • ${ENSINOS[turma.ensino] ?? turma.ensino} • ` +
       `${PERIODOS[turma.periodo] ?? turma.periodo} • ${turma.ano_letivo}`;
 
     const { data: bimestres, error: erroBimestres } = await supabase
@@ -270,7 +299,13 @@ function desenharBimestres() {
   const b = estado.bimestre;
   const faixa = criar("p", "diario-faixa");
 
-  if (b.fechado) {
+  if (estado.perfil === "secretaria") {
+    faixa.classList.add("fechado");
+    faixa.textContent = `👁 Secretaria: somente consulta.${b.fechado ? ` O ${b.numero}º bimestre está fechado.` : ""}`;
+  } else if (b.fechado && estado.perfil === "coordenacao") {
+    faixa.classList.add("fechado");
+    faixa.textContent = `🔒 ${b.numero}º bimestre fechado para o professor. Como coordenação, você ainda pode corrigir.`;
+  } else if (b.fechado) {
     faixa.classList.add("fechado");
     faixa.textContent = `🔒 ${b.numero}º bimestre fechado pela coordenação. Você pode consultar, mas não alterar.`;
   } else if (bimestreFuturo()) {
@@ -338,10 +373,14 @@ function mostrarAba(nome) {
   $("#aba-chamada").hidden = nome !== "chamada";
   $("#aba-conteudo").hidden = nome !== "conteudo";
   $("#aba-notas").hidden = nome !== "notas";
+  $("#aba-obs").hidden = nome !== "obs";
+  $("#aba-resumo").hidden = nome !== "resumo";
 
   if (nome === "chamada") carregarChamada();
   else if (nome === "conteudo") { carregarConteudo(); desenharAulas(); }
-  else abrirNotas();
+  else if (nome === "notas") abrirNotas();
+  else if (nome === "obs") abrirObservacoes();
+  else carregarResumo();
 
   window.scrollTo({ top: 0 });
 }
@@ -457,11 +496,15 @@ function desenharChamada() {
 
       botao.addEventListener("click", () => {
         const lista = estado.chamada.get(aluno.aluno_id);
-        if (lista[i] === "J") {
+        // Coordenação: Presente → Falta → Justificada → Presente.
+        if (estado.perfil === "coordenacao") {
+          lista[i] = { P: "F", F: "J", J: "P" }[lista[i]];
+        } else if (lista[i] === "J") {
           avisar("Falta justificada: só a coordenação pode alterar.");
           return;
+        } else {
+          lista[i] = lista[i] === "P" ? "F" : "P";
         }
-        lista[i] = lista[i] === "P" ? "F" : "P";
         desenharChamada();
         marcarSujo();
       });
@@ -990,6 +1033,286 @@ async function carregarMedias() {
     if (consulta !== consultaMedias) return;
     console.error("Erro ao calcular médias:", erro);
     nt.mediasMensagem.textContent = mensagemDeErro(erro, "Não foi possível calcular as médias.");
+  }
+}
+
+// ------------------------------------------------------------------
+// Observações (etapa 3)
+
+const ob = {
+  form: $("#obs-form"),
+  data: $("#obs-data"),
+  aluno: $("#obs-aluno"),
+  texto: $("#obs-texto"),
+  salvar: $("#obs-salvar"),
+  filtro: $("#obs-filtro"),
+  lista: $("#lista-obs"),
+  mensagem: $("#obs-mensagem")
+};
+
+let observacoes = [];
+const ROTULO_AUTOR = { professor: "Professor(a)", coordenacao: "Coordenação", secretaria: "Secretaria" };
+
+async function abrirObservacoes() {
+  marcarSujo(false);
+  const editar = podeEditar();
+  ob.form.hidden = !editar;
+
+  if (editar) {
+    const { min, max } = limites();
+    ob.data.min = min;
+    ob.data.max = max < min ? min : max;
+    ob.data.value = estado.data;
+    await carregarAlunosObs();
+  }
+
+  await carregarObservacoes();
+}
+
+async function carregarAlunosObs() {
+  ob.aluno.replaceChildren(new Option("Carregando...", ""));
+
+  try {
+    const { data, error } = await supabase.rpc("listar_alunos_diario", {
+      p_vinculo_turma_id: estado.vinculoId,
+      p_data: ob.data.value
+    });
+    if (error) throw error;
+
+    ob.aluno.replaceChildren(new Option(data.length ? "Selecione o aluno" : "Nenhum aluno nesta data", ""));
+    for (const a of data) {
+      estado.nomes.set(a.aluno_id, a.nome);
+      ob.aluno.add(new Option(a.nome, a.aluno_id));
+    }
+  } catch (erro) {
+    console.error("Erro ao carregar alunos:", erro);
+    ob.aluno.replaceChildren(new Option("Alunos indisponíveis", ""));
+  }
+}
+
+ob.data.addEventListener("change", () => {
+  const { min, max } = limites();
+  if (!ob.data.value || ob.data.value < min || ob.data.value > max) {
+    avisar(`Escolha uma data entre ${dataBR(min)} e ${dataBR(max < min ? min : max)}.`);
+    ob.data.value = estado.data;
+  }
+  carregarAlunosObs();
+});
+
+async function carregarObservacoes() {
+  ob.mensagem.textContent = "Carregando observações...";
+
+  try {
+    const { data, error } = await supabase.rpc("listar_observacoes", {
+      p_vinculo_turma_id: estado.vinculoId,
+      p_bimestre_id: estado.bimestre.id
+    });
+    if (error) throw error;
+    observacoes = data;
+    ob.mensagem.textContent = "";
+  } catch (erro) {
+    console.error("Erro ao carregar observações:", erro);
+    observacoes = [];
+    ob.mensagem.textContent = mensagemDeErro(erro, "Não foi possível carregar as observações.");
+  }
+
+  // Filtro com os alunos que têm observação, sem perder a escolha atual.
+  const escolhido = ob.filtro.value;
+  const alunos = new Map(observacoes.map((o) => [o.aluno_id, o.aluno_nome]));
+  ob.filtro.replaceChildren(new Option("Todos os alunos", ""));
+  [...alunos].sort((a, b) => a[1].localeCompare(b[1], "pt-BR"))
+    .forEach(([id, nome]) => ob.filtro.add(new Option(nome, id)));
+  ob.filtro.value = alunos.has(escolhido) ? escolhido : "";
+
+  desenharObservacoes();
+}
+
+function desenharObservacoes() {
+  ob.lista.replaceChildren();
+  const lista = observacoes.filter((o) => !ob.filtro.value || o.aluno_id === ob.filtro.value);
+
+  if (!lista.length && !ob.mensagem.textContent) {
+    ob.lista.append(criar("li", "", "Nenhuma observação neste bimestre."));
+    return;
+  }
+
+  for (const o of lista) {
+    const item = criar("li");
+    const texto = criar("span", "texto");
+    texto.append(criar("b", "", o.aluno_nome), ` — ${o.texto}`);
+    const autor = o.autor_perfil === "professor"
+      ? `Professor(a) ${o.autor_nome ?? ""}`.trim()
+      : ROTULO_AUTOR[o.autor_perfil] ?? "—";
+    texto.append(criar("span", "quem", `${dataBR(o.data)} • por ${autor}`));
+    item.append(texto);
+
+    // Coordenação exclui qualquer uma; professor só as próprias (bimestre aberto).
+    const podeExcluir = estado.perfil === "coordenacao" || (o.minha && podeEditar());
+    if (podeExcluir) {
+      const botao = criar("button", "diario-botao secundario pequeno", "Excluir");
+      botao.type = "button";
+      botao.addEventListener("click", () => excluirObservacao(o));
+      item.append(botao);
+    }
+
+    ob.lista.append(item);
+  }
+}
+
+ob.filtro.addEventListener("change", desenharObservacoes);
+
+ob.form.addEventListener("submit", async (evento) => {
+  evento.preventDefault();
+  if (estado.salvando) return;
+
+  ob.texto.value = ob.texto.value.trim();
+  if (!ob.form.reportValidity()) return;
+
+  estado.salvando = true;
+  ob.salvar.disabled = true;
+
+  try {
+    const { error } = await supabase.rpc("salvar_observacao", {
+      p_vinculo_turma_id: estado.vinculoId,
+      p_aluno_id: ob.aluno.value,
+      p_data: ob.data.value,
+      p_texto: ob.texto.value
+    });
+    if (error) throw error;
+
+    avisar("Observação salva!");
+    ob.texto.value = "";
+    await carregarObservacoes();
+
+  } catch (erro) {
+    console.error("Erro ao salvar observação:", erro);
+    avisar(mensagemDeErro(erro, "Não foi possível salvar. Tente de novo."));
+  } finally {
+    estado.salvando = false;
+    ob.salvar.disabled = false;
+  }
+});
+
+async function excluirObservacao(o) {
+  if (estado.salvando) return;
+  if (!window.confirm(`Tem certeza que deseja EXCLUIR esta observação sobre ${o.aluno_nome}?\n\n"${o.texto}"`)) return;
+
+  estado.salvando = true;
+  try {
+    const { error } = await supabase.rpc("excluir_observacao", { p_observacao_id: o.id });
+    if (error) throw error;
+    avisar("Observação excluída.");
+    await carregarObservacoes();
+  } catch (erro) {
+    console.error("Erro ao excluir observação:", erro);
+    avisar(mensagemDeErro(erro, "Não foi possível excluir. Tente de novo."));
+  } finally {
+    estado.salvando = false;
+  }
+}
+
+// ------------------------------------------------------------------
+// Resumo do bimestre (frequência + notas + média)
+
+let consultaResumo = 0;
+
+async function carregarResumo() {
+  marcarSujo(false);
+  const consulta = ++consultaResumo;
+  const tabela = $("#tabela-resumo");
+  const mensagem = $("#resumo-mensagem");
+  tabela.replaceChildren();
+  mensagem.textContent = "Montando o resumo...";
+
+  try {
+    const [medias, avaliacoes] = await Promise.all([
+      supabase.rpc("listar_medias_bimestre", {
+        p_vinculo_turma_id: estado.vinculoId,
+        p_bimestre_id: estado.bimestre.id
+      }),
+      supabase
+        .from("diario_avaliacoes")
+        .select("id, nome, peso, data, notas:diario_notas ( aluno_id, nota )")
+        .eq("vinculo_turma_id", estado.vinculoId)
+        .eq("bimestre_id", estado.bimestre.id)
+        .order("data")
+        .order("criado_em")
+    ]);
+
+    if (medias.error) throw medias.error;
+    if (avaliacoes.error) throw avaliacoes.error;
+    await carregarAulas();
+    if (consulta !== consultaResumo) return;
+
+    const aulasComChamada = estado.aulas.filter((a) => a.chamada_feita);
+    const totalAulas = aulasComChamada.reduce((s, a) => s + a.qtd_aulas, 0);
+    $("#resumo-info").textContent =
+      `${aulasComChamada.length} dia(s) com chamada • ${totalAulas} aula(s) • ` +
+      `${avaliacoes.data.length} avaliação(ões)`;
+
+    if (!medias.data.length) {
+      mensagem.textContent = "Nenhum aluno neste bimestre.";
+      return;
+    }
+
+    // Notas por avaliação e aluno.
+    const notas = new Map(avaliacoes.data.map((av) => [
+      av.id, new Map(av.notas.map((n) => [n.aluno_id, Number(n.nota)]))
+    ]));
+
+    const cabeca = criar("thead");
+    const linhaCabeca = criar("tr");
+    linhaCabeca.append(criar("th", "", "Aluno"), criar("th", "", "Faltas"),
+      criar("th", "", "Just."), criar("th", "", "Freq."));
+    for (const av of avaliacoes.data) {
+      const th = criar("th", "", av.nome);
+      th.append(criar("br"), `(p${formatoPeso.format(av.peso)})`);
+      linhaCabeca.append(th);
+    }
+    linhaCabeca.append(criar("th", "", "Média"));
+    cabeca.append(linhaCabeca);
+
+    const corpo = criar("tbody");
+    medias.data.forEach((aluno, i) => {
+      // Frequência: só as aulas em que o aluno estava na chamada.
+      let aulas = 0, faltas = 0, justificadas = 0;
+      for (const aula of aulasComChamada) {
+        const f = aula.frequencias.find((x) => x.aluno_id === aluno.aluno_id);
+        if (!f) continue;
+        aulas += f.situacoes.length;
+        faltas += f.situacoes.filter((s) => s === "F").length;
+        justificadas += f.situacoes.filter((s) => s === "J").length;
+      }
+      const freq = aulas ? Math.round((1 - faltas / aulas) * 100) : null;
+      const media = aluno.media === null ? null : Number(aluno.media);
+
+      const linha = criar("tr");
+      linha.append(
+        criar("td", "", `${i + 1}. ${aluno.nome}`),
+        criar("td", "", aulas ? String(faltas) : "—"),
+        criar("td", "", aulas ? String(justificadas) : "—"),
+        criar("td", freq !== null && freq < 75 ? "baixa" : "", freq === null ? "—" : `${freq}%`)
+      );
+
+      for (const av of avaliacoes.data) {
+        const nota = notas.get(av.id).get(aluno.aluno_id);
+        linha.append(criar("td", nota !== undefined && nota < 6 ? "baixa" : "",
+          nota === undefined ? "—" : formatoNota.format(nota)));
+      }
+
+      const celulaMedia = criar("td", media !== null && media < 6 ? "baixa" : "");
+      celulaMedia.append(criar("b", "", media === null ? "—" : formatoNota.format(media)));
+      linha.append(celulaMedia);
+      corpo.append(linha);
+    });
+
+    tabela.append(cabeca, corpo);
+    mensagem.textContent = "";
+
+  } catch (erro) {
+    if (consulta !== consultaResumo) return;
+    console.error("Erro ao montar o resumo:", erro);
+    mensagem.textContent = mensagemDeErro(erro, "Não foi possível montar o resumo. Atualize a página.");
   }
 }
 

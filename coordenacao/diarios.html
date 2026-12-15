@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Diários das turmas | Colégio Global</title>
+
+  <link rel="stylesheet" href="coordenacao.css">
+  <link rel="stylesheet" href="../estilos/diario.css?v=20261215-etapa3">
+</head>
+
+<!-- Coordenação consulta e corrige; secretaria só consulta. -->
+<body class="tela-cadastro-aluno" data-perfil="coordenacao secretaria">
+
+  <header class="cadaluno-cabecalho">
+    <div class="cadaluno-container cadaluno-topo">
+      <img
+        class="cadaluno-logo"
+        src="../imagens/img.png"
+        alt="Colégio Global"
+      >
+
+      <nav aria-label="Navegação">
+        <a href="coordenacao.html" class="cadaluno-voltar acao-voltar">
+          Voltar
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="cadaluno-container cadaluno-conteudo diario">
+
+    <h1>Diários das turmas</h1>
+    <p class="cadaluno-descricao">
+      Escolha a turma para ver os diários de cada matéria: chamada, conteúdo,
+      notas, observações e resumo do bimestre.
+      <span class="somente-coordenacao">A coordenação pode corrigir lançamentos
+        e marcar faltas como justificadas, mesmo com o bimestre fechado.</span>
+      <span class="somente-secretaria">A secretaria pode consultar.</span>
+    </p>
+
+    <section class="cadaluno-cartao" aria-labelledby="titulo-turma">
+      <label class="diario-campo" for="turma" id="titulo-turma">Turma</label>
+      <div class="diario-campo" style="margin: 6px 0 16px;">
+        <select id="turma" aria-labelledby="titulo-turma">
+          <option value="">Carregando turmas...</option>
+        </select>
+      </div>
+
+      <p id="mensagem-diarios" role="status" aria-live="polite"></p>
+      <ul class="diarios-lista" id="lista-diarios"></ul>
+    </section>
+  </main>
+
+  <footer class="cadaluno-rodape">
+    Colégio Global • Educação unitária
+  </footer>
+
+  <script type="module" src="../scripts/diarios.js"></script>
+  <script type="module" src="../scripts/verificar-acesso.js"></script>
+</body>
+</html>

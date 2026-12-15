@@ -352,6 +352,43 @@
 .diario-tabela thead th { background: #fafafa; font-size: 12px; }
 .diario-tabela .baixa { color: var(--d-vermelho); font-weight: bold; }
 
+/* ---------- Observações ---------- */
+.diario-filtro { max-width: 320px; margin-bottom: 8px; }
+
+.diario-observacoes { margin: 0; padding: 0; list-style: none; }
+
+.diario-observacoes li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 0;
+  border-top: 1px solid var(--d-borda);
+  font-size: 14px;
+}
+
+.diario-observacoes .texto { flex: 1; min-width: 0; overflow-wrap: anywhere; white-space: pre-line; }
+.diario-observacoes .quem { display: block; margin-top: 2px; color: var(--d-suave); font-size: 12px; }
+
+/* ---------- Diários das turmas (coordenação) ---------- */
+.diarios-lista { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+
+.diarios-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--d-borda);
+  border-left: 4px solid var(--d-vermelho);
+  border-radius: 6px;
+  background: #fff;
+}
+
+.diarios-item h3 { margin: 0; font-size: 17px; }
+.diarios-item p { margin: 2px 0 0; color: var(--d-suave); font-size: 14px; }
+.diarios-item a { text-decoration: none; display: inline-flex; align-items: center; }
+
 /* ---------- Barra de salvar ---------- */
 .diario-barra {
   position: fixed;
@@ -445,7 +482,7 @@
     padding: 6px 2px;
     border-top: 3px solid transparent;
     border-bottom: 0;
-    font-size: 12px;
+    font-size: 11px;
   }
 
   .diario-abas button[aria-selected="true"] { border-top-color: var(--d-vermelho); }

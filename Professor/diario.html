@@ -8,10 +8,12 @@
 
   <link rel="stylesheet" href="../estilos/style.css">
   <link rel="stylesheet" href="../estilos/acesso.css">
-  <link rel="stylesheet" href="../estilos/diario.css?v=20261215-notas">
+  <link rel="stylesheet" href="../estilos/diario.css?v=20261215-etapa3">
 </head>
 
-<body class="tela-turma" data-perfil="professor">
+<!-- Professor lança no próprio diário; coordenação consulta e corrige;
+     secretaria só consulta. -->
+<body class="tela-turma" data-perfil="professor coordenacao secretaria">
 
   <header class="turma-cabecalho">
     <div class="turma-container turma-topo">
@@ -32,7 +34,7 @@
   <main class="turma-container diario diario-com-barra" style="padding-top: 16px;">
 
     <section class="turma-abertura" style="display: block; padding: 16px;" aria-labelledby="titulo-diario">
-      <p class="turma-categoria">ÁREA DO PROFESSOR • DIÁRIO DE CLASSE</p>
+      <p class="turma-categoria" id="categoria-diario">DIÁRIO DE CLASSE</p>
       <h1 id="titulo-diario" style="margin: 4px 0;">Carregando...</h1>
       <p id="detalhes-diario"></p>
     </section>
@@ -52,6 +54,12 @@
         </button>
         <button type="button" role="tab" data-aba="notas" aria-selected="false">
           <span class="icone" aria-hidden="true">📝</span>Notas
+        </button>
+        <button type="button" role="tab" data-aba="obs" aria-selected="false">
+          <span class="icone" aria-hidden="true">💬</span>Observações
+        </button>
+        <button type="button" role="tab" data-aba="resumo" aria-selected="false">
+          <span class="icone" aria-hidden="true">📊</span>Resumo
         </button>
       </nav>
 
@@ -82,6 +90,8 @@
           <p class="diario-ajuda">
             Toque no botão do aluno para trocar entre <b>Presente</b> e <b>Falta</b>.
             Com 2 ou mais aulas no dia, marque cada aula separadamente.
+            <span id="ajuda-justificada" hidden>Como coordenação, um novo toque na falta marca
+              <b>Justificada</b> (não conta na frequência).</span>
           </p>
           <p id="ch-mensagem" role="status" aria-live="polite"></p>
           <ul class="diario-alunos" id="lista-chamada"></ul>
@@ -191,6 +201,56 @@
           </p>
         </div>
       </section>
+
+      <!-- OBSERVAÇÕES -->
+      <section id="aba-obs" role="tabpanel" aria-label="Observações" hidden>
+        <form class="diario-cartao" id="obs-form">
+          <h2>Nova observação</h2>
+          <div class="diario-linha">
+            <label class="diario-campo">Data
+              <input type="date" id="obs-data" required>
+            </label>
+            <label class="diario-campo">Aluno
+              <select id="obs-aluno" required></select>
+            </label>
+          </div>
+          <label class="diario-campo">Observação
+            <textarea id="obs-texto" maxlength="2000" required
+              placeholder="Ex.: Não trouxe o material pela 3ª vez."></textarea>
+          </label>
+          <div class="diario-acoes" style="margin-top: 12px;">
+            <button class="diario-botao" id="obs-salvar" type="submit">Salvar observação</button>
+          </div>
+        </form>
+
+        <div class="diario-cartao">
+          <h2>Observações do bimestre</h2>
+          <label class="diario-campo diario-filtro">Filtrar por aluno
+            <select id="obs-filtro">
+              <option value="">Todos os alunos</option>
+            </select>
+          </label>
+          <p id="obs-mensagem" role="status" aria-live="polite"></p>
+          <ul class="diario-observacoes" id="lista-obs"></ul>
+        </div>
+      </section>
+
+      <!-- RESUMO -->
+      <section id="aba-resumo" role="tabpanel" aria-label="Resumo" hidden>
+        <div class="diario-cartao">
+          <h2>Resumo do bimestre</h2>
+          <p class="diario-ajuda" id="resumo-info"></p>
+          <p id="resumo-mensagem" role="status" aria-live="polite"></p>
+          <div class="diario-rolagem">
+            <table class="diario-tabela" id="tabela-resumo"></table>
+          </div>
+          <p class="diario-ajuda">
+            Frequência = aulas presentes ÷ aulas com chamada. Faltas justificadas
+            não reduzem a frequência. Em vermelho: média abaixo de 6,0 ou
+            frequência abaixo de 75%. No celular, arraste a tabela para o lado.
+          </p>
+        </div>
+      </section>
     </div>
   </main>
 
@@ -207,7 +267,7 @@
     Colégio Global • Educação unitária
   </footer>
 
-  <script type="module" src="../scripts/diario.js?v=20261215-notas"></script>
+  <script type="module" src="../scripts/diario.js?v=20261215-etapa3"></script>
   <script type="module" src="../scripts/verificar-acesso.js?v=20261016-acesso"></script>
 </body>
 </html>
