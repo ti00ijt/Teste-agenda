@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="../estilos/style.css">
   
   <link rel="stylesheet" href="../estilos/acesso.css">
+  <link rel="stylesheet" href="../estilos/mural.css">
 </head>
 
 <body class="tela-professor" data-perfil="professor">
@@ -53,6 +54,57 @@
       </p>
     </section>
 
+    <!-- Mural de avisos da coordenação/secretaria -->
+    <section class="mural" aria-labelledby="titulo-mural">
+      <div class="mural-topo">
+        <h2 class="prof-secao-titulo" id="titulo-mural">Mural de avisos</h2>
+        <span class="mural-contador" id="mural-nao-vistos" role="status">
+          Carregando...
+        </span>
+      </div>
+
+      <p id="mensagem-mural" role="status" aria-live="polite"></p>
+
+      <div class="mural-colunas">
+        <section class="mural-coluna" aria-labelledby="titulo-mural-geral">
+          <div class="mural-coluna-topo">
+            <h3 id="titulo-mural-geral">Geral</h3>
+            <span class="mural-badge" id="mural-badge-geral"
+              title="Avisos não vistos">0</span>
+          </div>
+          <ul class="mural-lista" id="mural-lista-geral"></ul>
+        </section>
+
+        <section class="mural-coluna" aria-labelledby="titulo-mural-particular">
+          <div class="mural-coluna-topo">
+            <h3 id="titulo-mural-particular">Particular</h3>
+            <span class="mural-badge" id="mural-badge-particular"
+              title="Avisos não vistos">0</span>
+          </div>
+          <ul class="mural-lista" id="mural-lista-particular"></ul>
+        </section>
+      </div>
+    </section>
+
+    <!-- Janela para assinar (marcar o aviso como visto) -->
+    <dialog class="mural-dialogo" id="mural-dialogo" aria-labelledby="mural-dialogo-titulo">
+      <h2 id="mural-dialogo-titulo">Assinar aviso</h2>
+      <p id="mural-dialogo-aviso"></p>
+      <form id="mural-form-assinatura">
+        <label for="mural-nome-assinatura">Seu nome</label>
+        <input id="mural-nome-assinatura" type="text" minlength="3" maxlength="150"
+          autocomplete="name" required>
+        <p id="mural-resultado-assinatura" role="status" aria-live="polite"></p>
+        <div class="mural-dialogo-acoes">
+          <button type="button" class="mural-botao mural-botao--secundario"
+            id="mural-cancelar-assinatura">Cancelar</button>
+          <button type="submit" class="mural-botao" id="mural-confirmar-assinatura">
+            Assinar
+          </button>
+        </div>
+      </form>
+    </dialog>
+
     <!-- Matérias -->
     <section aria-labelledby="titulo-materias">
       <h2 class="prof-secao-titulo" id="titulo-materias">
@@ -72,6 +124,7 @@
   </footer>
   <script type="module" src="../scripts/verificar-acesso.js?v=20261016-acesso"></script>
   <script type="module" src="../scripts/painel-professor.js"></script>
+  <script type="module" src="../scripts/mural-professor.js"></script>
   <script type="module" src="../scripts/sair.js?v=20261016-acesso"></script>
 </body>
 </html>

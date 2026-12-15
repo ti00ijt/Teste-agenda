@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Avisos para professores | Colégio Global</title>
+
+  <link rel="stylesheet" href="coordenacao.css">
+  <link rel="stylesheet" href="../estilos/mural.css">
+</head>
+
+<!-- Coordenação e secretaria enviam avisos ao mural dos professores. -->
+<body class="tela-cadastro-aluno" data-perfil="coordenacao secretaria">
+
+  <header class="cadaluno-cabecalho">
+    <div class="cadaluno-container cadaluno-topo">
+      <img
+        class="cadaluno-logo"
+        src="../imagens/img.png"
+        alt="Colégio Global"
+      >
+
+      <nav aria-label="Navegação">
+        <a href="coordenacao.html" class="cadaluno-voltar acao-voltar">
+          Voltar
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="cadaluno-container cadaluno-conteudo mural">
+
+    <h1>Avisos para professores</h1>
+    <p class="cadaluno-descricao">
+      Envie avisos para o mural dos professores. O aviso some do mural
+      quando o prazo termina. Avisos com estrela ficam no topo.
+    </p>
+
+    <div class="cadaluno-colunas">
+
+      <!-- Envio -->
+      <section class="cadaluno-cartao" aria-labelledby="titulo-novo-aviso">
+        <h2 id="titulo-novo-aviso">Novo aviso</h2>
+
+        <form id="form-aviso" class="avisos-form">
+
+          <fieldset>
+            <legend>Para quem</legend>
+            <div class="avisos-opcoes">
+              <label>
+                <input type="radio" name="categoria" value="geral" checked>
+                Geral (todos os professores)
+              </label>
+              <label>
+                <input type="radio" name="categoria" value="particular">
+                Particular (um professor)
+              </label>
+            </div>
+          </fieldset>
+
+          <div id="grupo-professor" hidden>
+            <label for="professor-aviso">Professor</label>
+            <select id="professor-aviso" disabled>
+              <option value="">Carregando professores...</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="titulo-aviso">Título</label>
+            <input type="text" id="titulo-aviso" maxlength="150" required>
+          </div>
+
+          <div>
+            <label for="conteudo-aviso">Mensagem</label>
+            <textarea id="conteudo-aviso" maxlength="5000" required></textarea>
+          </div>
+
+          <div>
+            <label for="duracao-aviso">Tempo no mural</label>
+            <select id="duracao-aviso" required>
+              <option value="1">1 dia</option>
+              <option value="3">3 dias</option>
+              <option value="7" selected>1 semana</option>
+              <option value="14">2 semanas</option>
+              <option value="30">1 mês</option>
+              <option value="data">Outra data...</option>
+            </select>
+          </div>
+
+          <div id="grupo-data" hidden>
+            <label for="data-aviso">Fica no mural até (inclusive)</label>
+            <input type="date" id="data-aviso">
+          </div>
+
+          <p class="avisos-ajuda" id="resumo-prazo" role="status" aria-live="polite"></p>
+
+          <fieldset>
+            <div class="avisos-opcoes">
+              <label>
+                <input type="checkbox" id="destaque-aviso">
+                <span aria-hidden="true">⭐</span> Destacar (fica no topo do mural)
+              </label>
+            </div>
+          </fieldset>
+
+          <div class="cadaluno-acoes">
+            <button id="enviar-aviso" type="submit" class="cadaluno-cadastrar">
+              Enviar aviso
+            </button>
+          </div>
+
+          <p id="mensagem-aviso" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+
+      <!-- Avisos enviados -->
+      <section class="cadaluno-cartao cadaluno-listagem" aria-labelledby="titulo-enviados">
+        <div class="cadaluno-lista-topo">
+          <h2 id="titulo-enviados">Avisos enviados</h2>
+          <span class="cadaluno-contador" id="contador-avisos"></span>
+        </div>
+
+        <div class="avisos-filtro">
+          <label for="filtro-avisos">Mostrar</label>
+          <select id="filtro-avisos">
+            <option value="ativos" selected>No mural agora</option>
+            <option value="encerrados">Encerrados (últimos 60 dias)</option>
+          </select>
+        </div>
+
+        <p id="mensagem-lista-avisos" role="status" aria-live="polite">Carregando...</p>
+
+        <ul class="mural-lista" id="lista-avisos"></ul>
+      </section>
+
+    </div>
+  </main>
+
+  <footer class="cadaluno-rodape">
+    Colégio Global • Educação unitária
+  </footer>
+  <script type="module" src="../scripts/avisos-professores.js"></script>
+  <script type="module" src="../scripts/verificar-acesso.js"></script>
+</body>
+</html>

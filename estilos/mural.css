@@ -1,0 +1,338 @@
+/* =========================================================
+   Mural de avisos para professores
+   Usado em: Professor/painel.professor.html e
+             coordenacao/avisos-professores.html
+   ========================================================= */
+
+.mural {
+  --mural-borda: #e3e3e3;
+  --mural-fundo: #ffffff;
+  --mural-texto: #2b2b2b;
+  --mural-suave: #6b6b6b;
+  --mural-destaque: #fff7da;
+  --mural-destaque-borda: #f0c44c;
+  --mural-vermelho: #c8102e;
+  --mural-verde: #236338;
+  --mural-verde-fundo: #e6f4ea;
+  --mural-alerta-fundo: #fff3cd;
+  --mural-alerta-texto: #745000;
+  color: var(--mural-texto);
+}
+
+.mural-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.mural-topo h2 {
+  margin: 0;
+}
+
+/* Contador de não vistos */
+.mural-contador {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #f2f2f2;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.mural-contador.tem-pendencia {
+  background: var(--mural-vermelho);
+  color: #fff;
+}
+
+.mural-colunas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 20px;
+}
+
+.mural-coluna {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--mural-borda);
+  border-radius: 12px;
+  background: var(--mural-fundo);
+}
+
+.mural-coluna-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.mural-coluna-topo h3 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.mural-badge {
+  min-width: 24px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #eee;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.mural-badge.tem-pendencia {
+  background: var(--mural-alerta-fundo);
+  color: var(--mural-alerta-texto);
+}
+
+.mural-lista {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mural-vazio {
+  margin: 0;
+  color: var(--mural-suave);
+  font-size: 14px;
+}
+
+/* Cada aviso */
+.mural-aviso {
+  padding: 12px 14px;
+  border: 1px solid var(--mural-borda);
+  border-left: 4px solid #bbb;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.mural-aviso.nao-visto {
+  border-left-color: var(--mural-vermelho);
+}
+
+.mural-aviso.destaque {
+  border-color: var(--mural-destaque-borda);
+  background: var(--mural-destaque);
+}
+
+.mural-aviso h4 {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0 0 6px;
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+
+.mural-estrela {
+  color: #d49b00;
+}
+
+.mural-texto {
+  margin: 0 0 8px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.mural-meta {
+  margin: 0;
+  color: var(--mural-suave);
+  font-size: 12px;
+}
+
+.mural-rodape-aviso {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.mural-assinado {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--mural-verde-fundo);
+  color: var(--mural-verde);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.mural-botao {
+  min-height: 36px;
+  padding: 6px 14px;
+  border: 1px solid var(--mural-vermelho);
+  border-radius: 8px;
+  background: var(--mural-vermelho);
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.mural-botao:hover {
+  filter: brightness(0.92);
+}
+
+.mural-botao:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.mural-botao--secundario {
+  border-color: #ccc;
+  background: #fff;
+  color: var(--mural-texto);
+}
+
+/* Janela de assinatura */
+.mural-dialogo {
+  width: min(460px, calc(100vw - 32px));
+  padding: 20px;
+  border: 0;
+  border-radius: 12px;
+}
+
+.mural-dialogo::backdrop {
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.mural-dialogo h2 {
+  margin-top: 0;
+  font-size: 20px;
+}
+
+.mural-dialogo label {
+  display: block;
+  margin: 12px 0 6px;
+  font-weight: 600;
+}
+
+.mural-dialogo input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 10px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  font: inherit;
+}
+
+.mural-dialogo-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+/* =========================================================
+   Página de envio (coordenação / secretaria)
+   ========================================================= */
+
+.avisos-form {
+  display: grid;
+  gap: 14px;
+}
+
+.avisos-form fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.avisos-form legend,
+.avisos-form > div > label {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+
+.avisos-form input[type="text"],
+.avisos-form input[type="date"],
+.avisos-form select,
+.avisos-form textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 10px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  font: inherit;
+}
+
+.avisos-form textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+.avisos-opcoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.avisos-opcoes label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border: 1px solid #ccc;
+  border-radius: 999px;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.avisos-opcoes input {
+  margin: 0;
+}
+
+.avisos-ajuda {
+  margin: 4px 0 0;
+  color: #6b6b6b;
+  font-size: 13px;
+}
+
+.avisos-filtro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+/* Assinaturas na visão da coordenação */
+.avisos-assinaturas {
+  margin-top: 10px;
+  font-size: 13px;
+}
+
+.avisos-assinaturas summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.avisos-assinaturas ul {
+  margin: 8px 0 0;
+  padding-left: 18px;
+}
+
+.avisos-assinaturas .pendente {
+  color: #745000;
+}
+
+.avisos-assinaturas .assinou {
+  color: #236338;
+}
