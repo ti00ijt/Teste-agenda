@@ -8,7 +8,7 @@
 
   <link rel="stylesheet" href="../estilos/style.css">
   <link rel="stylesheet" href="../estilos/acesso.css">
-  <link rel="stylesheet" href="../estilos/diario.css">
+  <link rel="stylesheet" href="../estilos/diario.css?v=20261215-notas">
 </head>
 
 <body class="tela-turma" data-perfil="professor">
@@ -49,6 +49,9 @@
         </button>
         <button type="button" role="tab" data-aba="conteudo" aria-selected="false">
           <span class="icone" aria-hidden="true">📖</span>Conteúdo
+        </button>
+        <button type="button" role="tab" data-aba="notas" aria-selected="false">
+          <span class="icone" aria-hidden="true">📝</span>Notas
         </button>
       </nav>
 
@@ -115,6 +118,79 @@
           <ul class="diario-aulas" id="lista-aulas"></ul>
         </div>
       </section>
+
+      <!-- NOTAS -->
+      <section id="aba-notas" role="tabpanel" aria-label="Notas" hidden>
+        <div class="diario-cartao">
+          <h2>Avaliações do bimestre</h2>
+          <p id="av-mensagem" role="status" aria-live="polite"></p>
+          <div class="diario-avaliacoes" id="lista-avaliacoes"></div>
+
+          <button class="diario-botao secundario pequeno" id="av-nova" type="button">
+            + Nova avaliação
+          </button>
+
+          <form class="diario-av-form" id="av-form" hidden>
+            <h3 id="av-form-titulo">Nova avaliação</h3>
+            <div class="diario-linha">
+              <label class="diario-campo">Nome
+                <input id="av-nome" maxlength="80" required placeholder="Ex.: Prova 1">
+              </label>
+              <label class="diario-campo">Data
+                <input type="date" id="av-data" required>
+              </label>
+            </div>
+            <label class="diario-campo diario-campo-curto">Peso
+              <select id="av-peso" required>
+                <option value="0.5">0,5</option>
+                <option value="1" selected>1</option>
+                <option value="1.5">1,5</option>
+                <option value="2">2</option>
+                <option value="2.5">2,5</option>
+                <option value="3">3</option>
+                <option value="4">4</option>
+                <option value="5">5</option>
+              </select>
+            </label>
+            <p class="diario-ajuda">
+              Notas de 0 a 10. A média do bimestre usa os pesos:
+              prova com peso 2 vale o dobro de um trabalho com peso 1.
+            </p>
+            <div class="diario-acoes">
+              <button class="diario-botao pequeno" id="av-salvar" type="submit">Criar avaliação</button>
+              <button class="diario-botao secundario pequeno" id="av-cancelar" type="button">Cancelar</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="diario-cartao" id="cartao-notas" hidden>
+          <div class="diario-notas-topo">
+            <h2 id="notas-titulo"></h2>
+            <div class="diario-acoes" id="notas-acoes">
+              <button class="diario-botao secundario pequeno" id="av-editar" type="button">Editar</button>
+              <button class="diario-botao secundario pequeno" id="av-excluir" type="button">Excluir</button>
+            </div>
+          </div>
+          <p class="diario-ajuda">
+            Use vírgula ou ponto (ex.: 7,5). Deixe em branco quem ainda não fez.
+            O Enter passa para o próximo aluno.
+          </p>
+          <p id="notas-mensagem" role="status" aria-live="polite"></p>
+          <ul class="diario-alunos" id="lista-notas"></ul>
+        </div>
+
+        <div class="diario-cartao">
+          <h2>Médias do bimestre</h2>
+          <p id="medias-mensagem" role="status" aria-live="polite"></p>
+          <div class="diario-rolagem">
+            <table class="diario-tabela" id="tabela-medias"></table>
+          </div>
+          <p class="diario-ajuda">
+            Média parcial: entram só as avaliações com nota lançada para o aluno.
+            Em vermelho: média abaixo de 6,0.
+          </p>
+        </div>
+      </section>
     </div>
   </main>
 
@@ -131,7 +207,7 @@
     Colégio Global • Educação unitária
   </footer>
 
-  <script type="module" src="../scripts/diario.js"></script>
+  <script type="module" src="../scripts/diario.js?v=20261215-notas"></script>
   <script type="module" src="../scripts/verificar-acesso.js?v=20261016-acesso"></script>
 </body>
 </html>

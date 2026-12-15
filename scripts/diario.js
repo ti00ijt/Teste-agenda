@@ -51,6 +51,10 @@ const estado = {
   nomes: new Map(),
   chamada: new Map(),
   data: null,
+  avaliacoes: [],
+  avaliacaoId: null,
+  notasAlunos: [],
+  notas: new Map(),
   aba: "chamada",
   sujo: false,
   salvando: false
@@ -125,9 +129,17 @@ function aulaDoDia(data) {
   return estado.aulas.find((a) => a.data === data);
 }
 
+// Notas: avaliações podem ter data futura dentro do bimestre,
+// então só o bimestre fechado impede o lançamento.
+function podeEditarNotas() {
+  return !estado.bimestre.fechado;
+}
+
 function marcarSujo(sujo = true) {
   estado.sujo = sujo;
-  el.barra.hidden = !podeEditar();
+  el.barra.hidden = estado.aba === "notas"
+    ? !(podeEditarNotas() && estado.avaliacaoId)
+    : !podeEditar();
   el.barraTexto.textContent = sujo ? "Alterações ainda não salvas" : "Tudo salvo";
   el.salvar.disabled = !sujo || estado.salvando;
 }
@@ -275,6 +287,7 @@ function desenharBimestres() {
 async function trocarBimestre(bimestre, inicial = false) {
   estado.bimestre = bimestre;
   estado.data = dataPadrao();
+  estado.avaliacaoId = null;
   estado.sujo = false;
   desenharBimestres();
 
@@ -324,9 +337,11 @@ function mostrarAba(nome) {
 
   $("#aba-chamada").hidden = nome !== "chamada";
   $("#aba-conteudo").hidden = nome !== "conteudo";
+  $("#aba-notas").hidden = nome !== "notas";
 
   if (nome === "chamada") carregarChamada();
-  else { carregarConteudo(); desenharAulas(); }
+  else if (nome === "conteudo") { carregarConteudo(); desenharAulas(); }
+  else abrirNotas();
 
   window.scrollTo({ top: 0 });
 }
@@ -633,10 +648,357 @@ function desenharAulas() {
 }
 
 // ------------------------------------------------------------------
+// Notas (etapa 2)
+
+const nt = {
+  lista: $("#lista-avaliacoes"),
+  mensagem: $("#av-mensagem"),
+  nova: $("#av-nova"),
+  form: $("#av-form"),
+  formTitulo: $("#av-form-titulo"),
+  nome: $("#av-nome"),
+  data: $("#av-data"),
+  peso: $("#av-peso"),
+  salvarAv: $("#av-salvar"),
+  cancelar: $("#av-cancelar"),
+  cartao: $("#cartao-notas"),
+  titulo: $("#notas-titulo"),
+  acoes: $("#notas-acoes"),
+  editar: $("#av-editar"),
+  excluir: $("#av-excluir"),
+  notasMensagem: $("#notas-mensagem"),
+  listaNotas: $("#lista-notas"),
+  medias: $("#tabela-medias"),
+  mediasMensagem: $("#medias-mensagem")
+};
+
+const formatoNota = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 2 });
+const formatoPeso = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 2 });
+
+let editandoAvaliacao = null; // id da avaliação no formulário (null = nova)
+
+function avaliacaoAtual() {
+  return estado.avaliacoes.find((a) => a.id === estado.avaliacaoId) ?? null;
+}
+
+// "7,5" -> 7.5 | "" -> null | inválido -> NaN
+function lerNota(texto) {
+  const t = texto.trim().replace(",", ".");
+  if (t === "") return null;
+  if (!/^\d{1,2}(\.\d{1,2})?$/.test(t)) return NaN;
+  const n = Number(t);
+  return n >= 0 && n <= 10 ? n : NaN;
+}
+
+async function abrirNotas() {
+  const editar = podeEditarNotas();
+  nt.nova.hidden = !editar;
+  nt.form.hidden = true;
+  await carregarAvaliacoes();
+
+  if (estado.avaliacaoId && avaliacaoAtual()) await abrirAvaliacao(estado.avaliacaoId);
+  else { estado.avaliacaoId = null; nt.cartao.hidden = true; marcarSujo(false); }
+
+  carregarMedias();
+}
+
+async function carregarAvaliacoes() {
+  nt.mensagem.textContent = "Carregando avaliações...";
+
+  try {
+    const { data, error } = await supabase
+      .from("diario_avaliacoes")
+      .select("id, nome, data, peso, notas:diario_notas ( aluno_id )")
+      .eq("vinculo_turma_id", estado.vinculoId)
+      .eq("bimestre_id", estado.bimestre.id)
+      .order("data")
+      .order("criado_em");
+
+    if (error) throw error;
+    estado.avaliacoes = data;
+    nt.mensagem.textContent = data.length ? "" : "Nenhuma avaliação neste bimestre ainda.";
+
+  } catch (erro) {
+    console.error("Erro ao carregar avaliações:", erro);
+    estado.avaliacoes = [];
+    nt.mensagem.textContent = "Não foi possível carregar as avaliações. Atualize a página.";
+  }
+
+  desenharAvaliacoes();
+}
+
+function desenharAvaliacoes() {
+  nt.lista.replaceChildren();
+
+  for (const av of estado.avaliacoes) {
+    const botao = criar("button", "diario-avaliacao");
+    botao.type = "button";
+    botao.setAttribute("aria-pressed", String(av.id === estado.avaliacaoId));
+
+    const texto = criar("span");
+    texto.append(criar("b", "", av.nome));
+    texto.append(criar("small", "", `Peso ${formatoPeso.format(av.peso)} • ${dataBR(av.data)}`));
+
+    const lancadas = av.notas?.length ?? 0;
+    botao.append(texto, criar("span", "diario-selo" + (lancadas ? " ok" : " pend"),
+      `${lancadas} nota${lancadas === 1 ? "" : "s"}`));
+
+    botao.addEventListener("click", () => {
+      if (av.id !== estado.avaliacaoId && confirmarDescartar()) abrirAvaliacao(av.id);
+    });
+
+    nt.lista.append(botao);
+  }
+}
+
+let consultaNotas = 0;
+
+async function abrirAvaliacao(id) {
+  const consulta = ++consultaNotas;
+  estado.avaliacaoId = id;
+  estado.sujo = false;
+  desenharAvaliacoes();
+
+  const av = avaliacaoAtual();
+  if (!av) { nt.cartao.hidden = true; marcarSujo(false); return; }
+
+  const editar = podeEditarNotas();
+  nt.cartao.hidden = false;
+  nt.titulo.textContent = `${av.nome} (peso ${formatoPeso.format(av.peso)})`;
+  nt.acoes.hidden = !editar;
+  nt.listaNotas.replaceChildren();
+  nt.notasMensagem.textContent = "Carregando alunos...";
+  marcarSujo(false);
+
+  try {
+    const { data, error } = await supabase.rpc("listar_notas_avaliacao", { p_avaliacao_id: id });
+    if (error) throw error;
+    if (consulta !== consultaNotas) return;
+
+    estado.notasAlunos = data;
+    estado.notas = new Map(data.map((a) => [a.aluno_id, a.nota === null ? null : Number(a.nota)]));
+    nt.notasMensagem.textContent = data.length ? "" : "Nenhum aluno matriculado na data desta avaliação.";
+    desenharNotas();
+    marcarSujo(false);
+
+  } catch (erro) {
+    if (consulta !== consultaNotas) return;
+    console.error("Erro ao carregar notas:", erro);
+    estado.notasAlunos = [];
+    nt.notasMensagem.textContent = mensagemDeErro(erro, "Não foi possível carregar as notas. Atualize a página.");
+  }
+}
+
+function desenharNotas() {
+  const editar = podeEditarNotas();
+  nt.listaNotas.replaceChildren();
+
+  estado.notasAlunos.forEach((aluno, posicao) => {
+    const item = criar("li", "diario-aluno");
+    item.append(criar("span", "num", String(posicao + 1)), criar("span", "nome", aluno.nome));
+
+    const campo = criar("input", "diario-nota");
+    campo.inputMode = "decimal";
+    campo.autocomplete = "off";
+    campo.placeholder = "—";
+    campo.disabled = !editar;
+    const valor = estado.notas.get(aluno.aluno_id);
+    campo.value = valor === null ? "" : formatoNota.format(valor);
+    campo.setAttribute("aria-label", `Nota de ${aluno.nome}`);
+
+    campo.addEventListener("input", () => {
+      const n = lerNota(campo.value);
+      campo.classList.toggle("invalida", Number.isNaN(n));
+      if (!Number.isNaN(n)) estado.notas.set(aluno.aluno_id, n);
+      marcarSujo();
+    });
+
+    campo.addEventListener("keydown", (evento) => {
+      if (evento.key !== "Enter") return;
+      evento.preventDefault();
+      const proximo = item.nextElementSibling?.querySelector("input");
+      if (proximo) proximo.focus(); else campo.blur();
+    });
+
+    item.append(campo);
+    nt.listaNotas.append(item);
+  });
+}
+
+async function salvarNotas() {
+  if (nt.listaNotas.querySelector(".invalida")) {
+    avisar("Há notas inválidas. Use números de 0 a 10 (ex.: 7,5).");
+    nt.listaNotas.querySelector(".invalida").focus();
+    return;
+  }
+
+  const { error } = await supabase.rpc("salvar_notas", {
+    p_avaliacao_id: estado.avaliacaoId,
+    p_notas: estado.notasAlunos.map((a) => ({ aluno_id: a.aluno_id, nota: estado.notas.get(a.aluno_id) }))
+  });
+
+  if (error) throw error;
+
+  avisar("Notas salvas!");
+  estado.sujo = false;
+  await carregarAvaliacoes();
+  await abrirAvaliacao(estado.avaliacaoId);
+  carregarMedias();
+}
+
+// Formulário de avaliação (nova ou edição)
+function abrirFormulario(av = null) {
+  editandoAvaliacao = av?.id ?? null;
+  nt.formTitulo.textContent = av ? "Editar avaliação" : "Nova avaliação";
+  nt.salvarAv.textContent = av ? "Salvar alterações" : "Criar avaliação";
+  nt.nome.value = av?.nome ?? "";
+  const peso = av ? String(Number(av.peso)) : "1";
+  if (![...nt.peso.options].some((o) => o.value === peso)) {
+    nt.peso.add(new Option(formatoPeso.format(Number(peso)), peso));
+  }
+  nt.peso.value = peso;
+  nt.data.min = estado.bimestre.data_inicio;
+  nt.data.max = estado.bimestre.data_fim;
+  const h = hoje();
+  nt.data.value = av?.data ??
+    (h >= estado.bimestre.data_inicio && h <= estado.bimestre.data_fim ? h : estado.bimestre.data_inicio);
+  nt.form.hidden = false;
+  nt.nova.hidden = true;
+  nt.nome.focus();
+}
+
+function fecharFormulario() {
+  nt.form.hidden = true;
+  nt.nova.hidden = !podeEditarNotas();
+  editandoAvaliacao = null;
+}
+
+nt.nova.addEventListener("click", () => abrirFormulario());
+nt.cancelar.addEventListener("click", fecharFormulario);
+nt.editar.addEventListener("click", () => { const av = avaliacaoAtual(); if (av) abrirFormulario(av); });
+
+nt.form.addEventListener("submit", async (evento) => {
+  evento.preventDefault();
+  if (estado.salvando) return;
+
+  nt.nome.value = nt.nome.value.trim();
+  if (!nt.form.reportValidity()) return;
+
+  const peso = Number(nt.peso.value);
+  if (!(peso > 0 && peso <= 10)) { avisar("O peso deve ser maior que 0 e no máximo 10."); return; }
+
+  estado.salvando = true;
+  nt.salvarAv.disabled = true;
+
+  try {
+    const { data: id, error } = await supabase.rpc("salvar_avaliacao", {
+      p_avaliacao_id: editandoAvaliacao,
+      p_vinculo_turma_id: estado.vinculoId,
+      p_nome: nt.nome.value,
+      p_data: nt.data.value,
+      p_peso: peso
+    });
+
+    if (error) throw error;
+
+    avisar(editandoAvaliacao ? "Avaliação atualizada." : "Avaliação criada. Lance as notas abaixo.");
+    fecharFormulario();
+    await carregarAvaliacoes();
+    await abrirAvaliacao(id);
+    carregarMedias();
+
+  } catch (erro) {
+    console.error("Erro ao salvar avaliação:", erro);
+    avisar(mensagemDeErro(erro, "Não foi possível salvar a avaliação. Tente de novo."));
+  } finally {
+    estado.salvando = false;
+    nt.salvarAv.disabled = false;
+  }
+});
+
+nt.excluir.addEventListener("click", async () => {
+  const av = avaliacaoAtual();
+  if (!av || estado.salvando) return;
+
+  const lancadas = av.notas?.length ?? 0;
+  if (!window.confirm(
+    `Tem certeza que deseja EXCLUIR a avaliação "${av.nome}"?` +
+    (lancadas ? `\n\nAs ${lancadas} nota(s) lançada(s) também serão apagadas.` : "")
+  )) return;
+
+  estado.salvando = true;
+
+  try {
+    const { error } = await supabase.rpc("excluir_avaliacao", { p_avaliacao_id: av.id });
+    if (error) throw error;
+
+    avisar(`Avaliação "${av.nome}" excluída.`);
+    estado.avaliacaoId = null;
+    estado.sujo = false;
+    nt.cartao.hidden = true;
+    await carregarAvaliacoes();
+    marcarSujo(false);
+    carregarMedias();
+
+  } catch (erro) {
+    console.error("Erro ao excluir avaliação:", erro);
+    avisar(mensagemDeErro(erro, "Não foi possível excluir. Tente de novo."));
+  } finally {
+    estado.salvando = false;
+  }
+});
+
+let consultaMedias = 0;
+
+async function carregarMedias() {
+  const consulta = ++consultaMedias;
+  nt.mediasMensagem.textContent = "Calculando médias...";
+
+  try {
+    const { data, error } = await supabase.rpc("listar_medias_bimestre", {
+      p_vinculo_turma_id: estado.vinculoId,
+      p_bimestre_id: estado.bimestre.id
+    });
+
+    if (error) throw error;
+    if (consulta !== consultaMedias) return;
+
+    nt.medias.replaceChildren();
+    nt.mediasMensagem.textContent = data.length ? "" : "Nenhum aluno neste bimestre.";
+    if (!data.length) return;
+
+    const cabeca = criar("thead");
+    const linhaCabeca = criar("tr");
+    for (const t of ["Aluno", "Média", "Avaliações"]) linhaCabeca.append(criar("th", "", t));
+    cabeca.append(linhaCabeca);
+
+    const corpo = criar("tbody");
+    data.forEach((a, i) => {
+      const linha = criar("tr");
+      const media = a.media === null ? null : Number(a.media);
+      linha.append(
+        criar("td", "", `${i + 1}. ${a.nome}`),
+        criar("td", media !== null && media < 6 ? "baixa" : "", media === null ? "—" : formatoNota.format(media)),
+        criar("td", "", `${a.avaliacoes_com_nota} de ${a.total_avaliacoes}`)
+      );
+      corpo.append(linha);
+    });
+
+    nt.medias.append(cabeca, corpo);
+
+  } catch (erro) {
+    if (consulta !== consultaMedias) return;
+    console.error("Erro ao calcular médias:", erro);
+    nt.mediasMensagem.textContent = mensagemDeErro(erro, "Não foi possível calcular as médias.");
+  }
+}
+
+// ------------------------------------------------------------------
 // Salvar
 
 el.salvar.addEventListener("click", async () => {
-  if (estado.salvando || !podeEditar()) return;
+  if (estado.salvando) return;
+  if (estado.aba === "notas" ? !podeEditarNotas() : !podeEditar()) return;
 
   estado.salvando = true;
   el.salvar.disabled = true;
@@ -644,17 +1006,22 @@ el.salvar.addEventListener("click", async () => {
 
   try {
     if (estado.aba === "chamada") await salvarChamada();
-    else await salvarConteudo();
+    else if (estado.aba === "conteudo") await salvarConteudo();
+    else await salvarNotas();
 
   } catch (erro) {
     console.error("Erro ao salvar:", erro);
     avisar(mensagemDeErro(erro, "Não foi possível salvar. Confira sua conexão e tente de novo."));
 
-    // Lista de alunos mudou no servidor: recarrega para refazer a chamada.
+    // Lista de alunos mudou no servidor: recarrega para refazer o lançamento.
     if (erro?.code === "22023" && /lista de alunos mudou/i.test(erro.message)) {
       estado.sujo = false;
-      await carregarAulas();
-      await carregarChamada();
+      if (estado.aba === "notas") {
+        await abrirAvaliacao(estado.avaliacaoId);
+      } else {
+        await carregarAulas();
+        await carregarChamada();
+      }
     }
 
   } finally {

@@ -271,6 +271,87 @@
 .diario-selo.pend { background: var(--d-amarelo-claro); color: var(--d-amarelo); }
 .diario-selo.ok { background: var(--d-verde-claro); color: var(--d-verde); }
 
+/* ---------- Notas ---------- */
+.diario-avaliacoes { display: grid; gap: 8px; margin-bottom: 12px; }
+
+.diario-avaliacao {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 10px;
+  border: 1px solid var(--d-borda);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--d-texto);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.diario-avaliacao[aria-pressed="true"] {
+  border-color: var(--d-vermelho);
+  box-shadow: 0 0 0 2px var(--d-vermelho-claro);
+}
+
+.diario-avaliacao small { display: block; color: var(--d-suave); font-size: 12px; }
+
+.diario-av-form {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--d-borda);
+}
+
+.diario-av-form h3 { margin: 0 0 10px; font-size: 16px; }
+.diario-campo-curto { max-width: 160px; }
+.diario-acoes { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.diario-notas-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.diario-notas-topo h2 { margin: 0; }
+
+.diario-nota {
+  width: 84px;
+  min-height: 44px;
+  border: 1px solid #bbb;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 18px;
+  text-align: center;
+}
+
+.diario-nota.invalida { border-color: var(--d-vermelho); background: var(--d-vermelho-claro); }
+
+.diario-rolagem { overflow-x: auto; border: 1px solid var(--d-borda); }
+
+.diario-tabela { width: 100%; border-collapse: collapse; font-size: 14px; }
+
+.diario-tabela th,
+.diario-tabela td {
+  padding: 8px 10px;
+  border-bottom: 1px solid #eee;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.diario-tabela th:first-child,
+.diario-tabela td:first-child {
+  position: sticky;
+  left: 0;
+  background: #fff;
+  text-align: left;
+}
+
+.diario-tabela thead th { background: #fafafa; font-size: 12px; }
+.diario-tabela .baixa { color: var(--d-vermelho); font-weight: bold; }
+
 /* ---------- Barra de salvar ---------- */
 .diario-barra {
   position: fixed;
