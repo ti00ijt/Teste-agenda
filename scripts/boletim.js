@@ -21,7 +21,6 @@ const mensagem = document.querySelector("#mensagem");
 const folhas = document.querySelector("#folhas");
 
 const formatoNota = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 2 });
-const emitidoEm = new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", dateStyle: "short" }).format(new Date());
 
 let turmas = [];
 let boletins = []; // um por aluno, já calculado
@@ -121,7 +120,7 @@ function criarFolha(aluno, turma) {
   logo.src = "../imagens/img.png";
   logo.alt = "Colégio Global";
   const titulo = criar("div");
-  titulo.append(criar("h2", "", `BOLETIM ESCOLAR — ${turma.ano_letivo}`), criar("p", "", `Emitido em ${emitidoEm}`));
+  titulo.append(criar("h2", "", `BOLETIM ESCOLAR — ${turma.ano_letivo}`));
   topo.append(logo, titulo);
 
   const dados = criar("div", "boletim-dados");
