@@ -25,6 +25,7 @@ const emitidoEm = new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paul
 
 let turmas = [];
 let boletins = []; // um por aluno, já calculado
+let quartoFechado = false; // assinaturas só no boletim final (4º bimestre fechado)
 
 function criar(tag, classe, texto) {
   const e = document.createElement(tag);
@@ -198,10 +199,15 @@ function criarFolha(aluno, turma) {
     `${formatoNota.format(MEDIA_MINIMA)} e frequência igual ou maior que ${FREQUENCIA_MINIMA}%. ` +
     `Faltas justificadas não reduzem a frequência. "—" = bimestre ainda não fechado pela coordenação.`);
 
-  const assinaturas = criar("div", "boletim-assinaturas");
-  assinaturas.append(criar("div", "", "Coordenação"), criar("div", "", "Responsável"));
+  folha.append(topo, dados, tabela, resultado, legenda);
 
-  folha.append(topo, dados, tabela, resultado, legenda, assinaturas);
+  // Espaço para assinaturas só no boletim do 4º bimestre (final do ano).
+  if (quartoFechado) {
+    const assinaturas = criar("div", "boletim-assinaturas");
+    assinaturas.append(criar("div", "", "Coordenação"), criar("div", "", "Responsável"));
+    folha.append(assinaturas);
+  }
+
   return folha;
 }
 
@@ -262,6 +268,7 @@ async function carregarBoletins() {
     if (consulta !== consultaAtual) return;
 
     boletins = montarBoletins(data);
+    quartoFechado = data.some((l) => l.bimestre_numero === 4 && l.bimestre_fechado);
 
     for (const b of boletins) campoAluno.add(new Option(b.nome, b.id));
     campoAluno.disabled = boletins.length === 0;
