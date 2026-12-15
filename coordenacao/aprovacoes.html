@@ -11,7 +11,7 @@
 
 </head>
 
-<body  class= "tela-turma" data-perfil="coordenacao">
+<body  class= "tela-turma" data-perfil="coordenacao secretaria">
   <header class="turma-cabecalho">
     <div class="turma-container turma-topo">
       <img class="turma-logo" src="../imagens/img.png" alt="Colégio Global">
@@ -100,7 +100,10 @@
   class="analise-dialogo"
   aria-labelledby="analise-titulo"
 >
-  <h2 id="analise-titulo">Analisar mensagem</h2>
+  <h2 id="analise-titulo">
+    <span class="somente-coordenacao">Analisar mensagem</span>
+    <span class="somente-secretaria">Mensagem (somente leitura)</span>
+  </h2>
 
   <p id="analise-identificacao"></p>
 
@@ -167,9 +170,10 @@
 
   <div class="analise-acoes">
     <!-- Será habilitado quando conectarmos o JavaScript. -->
+    <!-- Editar, aprovar e reprovar: somente coordenação. -->
     <button
       type="button"
-      class="envio-botao"
+      class="envio-botao somente-coordenacao"
       id="editar-mensagem"
       disabled
     >
@@ -178,7 +182,7 @@
 
     <button
       type="button"
-      class="envio-botao"
+      class="envio-botao somente-coordenacao"
       id="aprovar-mensagem"
     >
       Aprovar
@@ -186,7 +190,7 @@
 
     <button
       type="button"
-      class="envio-botao"
+      class="envio-botao somente-coordenacao"
       id="reprovar-mensagem"
     >
       Reprovar

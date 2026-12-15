@@ -1,6 +1,7 @@
 import { supabase } from "./supabase.js";
 import { cadastrarComAcesso } from "./cadastro-com-acesso.js";
 import { criarBotaoRedefinirSenha } from "./redefinir-senha.js";
+import { ehSecretaria, confirmarAcaoSecretaria, criarAutoria } from "./permissoes.js";
 
 const campoTurma = document.querySelector("#turma-aluno");
 const mensagemTurmas = document.querySelector("#mensagem-turmas-aluno");
@@ -136,6 +137,17 @@ formularioAluno.addEventListener("submit", async (evento) => {
   };
 
   cadastrandoAluno = true;
+
+  const confirmou = await confirmarAcaoSecretaria(
+    `Cadastrar ${dadosAluno.p_nome} (RA ${dadosAluno.p_ra}) na turma ` +
+    `${campoTurma.selectedOptions[0]?.textContent ?? ""}?`
+  );
+
+  if (!confirmou) {
+    cadastrandoAluno = false;
+    return;
+  }
+
   botaoCadastrar.disabled = true;
 
   const textoOriginal = botaoCadastrar.textContent;
@@ -211,9 +223,20 @@ async function carregarAlunosDaTurma() {
     // Busca as matrículas abertas e os dados dos alunos vinculados.
     const { data: matriculas, error } = await supabase
       .from("matriculas")
-      .select("id, aluno:alunos(id, nome, ra)")
+      .select(`
+        id,
+        criado_por,
+        criador:perfis!matriculas_criado_por_fkey ( nome, perfil ),
+        aluno:alunos (
+          id, nome, ra, criado_por,
+          criador:perfis!alunos_criado_por_fkey ( nome, perfil )
+        )
+      `)
       .eq("turma_id", turmaId)
       .is("data_fim", null);
+
+    // A secretaria não encerra matrícula nem redefine senha.
+    const secretaria = await ehSecretaria();
 
     // Ignora a resposta se outra consulta já começou.
     if (numeroConsulta !== consultaAlunosAtual) return;
@@ -229,7 +252,13 @@ async function carregarAlunosDaTurma() {
      const alunos = matriculas
         .map((matricula) => ({
             ...matricula.aluno,
-            matriculaId: matricula.id
+            matriculaId: matricula.id,
+            // Matrícula criada por outra pessoa que não quem cadastrou
+            // o aluno = transferência para esta turma.
+            criadorTransferencia:
+              matricula.criado_por !== matricula.aluno.criado_por
+                ? matricula.criador
+                : null
         }))
         .sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
         
@@ -287,9 +316,19 @@ botaoTransferir.addEventListener("click", () => {
 
     const acoes = document.createElement("div");
     acoes.className = "cadaluno-acoes-item";
-    acoes.append(botaoTransferir, botaoEncerrar, criarBotaoRedefinirSenha("aluno", aluno));
+
+    if (secretaria) {
+      acoes.append(botaoTransferir);
+    } else {
+      acoes.append(botaoTransferir, botaoEncerrar, criarBotaoRedefinirSenha("aluno", aluno));
+    }
 
     dados.append(titulo, registro);
+
+    const autoriaCadastro = criarAutoria(aluno.criador, "Cadastrado");
+    const autoriaTransferencia = criarAutoria(aluno.criadorTransferencia, "Transferido");
+    if (autoriaCadastro) dados.append(autoriaCadastro);
+    if (autoriaTransferencia) dados.append(autoriaTransferencia);
     item.append(dados, acoes);
     itens.append(item);
     }
@@ -323,6 +362,9 @@ carregarAlunosDaTurma();
 
 
 async function encerrarMatricula(aluno, botaoEncerrar) {
+  // Somente a coordenação encerra matrícula (o banco também bloqueia).
+  if (await ehSecretaria()) return;
+
   const confirmou = window.confirm(
     `Encerrar a matrícula de ${aluno.nome}, RA ${aluno.ra}?\n\n` +
     "A saída será registrada com a data atual. " +
@@ -494,6 +536,17 @@ confirmarTransferencia.addEventListener("click", async () => {
   const destinoId = campoDestino.value;
 
   transferindo = true;
+
+  const confirmou = await confirmarAcaoSecretaria(
+    `Transferir ${transferencia.nome} para ` +
+    `${campoDestino.selectedOptions[0]?.textContent ?? "a turma selecionada"}?`
+  );
+
+  if (!confirmou) {
+    transferindo = false;
+    return;
+  }
+
   confirmarTransferencia.disabled = true;
   cancelarTransferencia.disabled = true;
   campoDestino.disabled = true;

@@ -1,4 +1,5 @@
 import { supabase } from "./supabase.js";
+import { ehSecretaria } from "./permissoes.js";
 
 const titulo = document.querySelector("#titulo-aprovacoes");
 const descricao = document.querySelector("#descricao-aprovacoes");
@@ -88,6 +89,9 @@ async function carregarPendentes() {
 
     const fragmento = document.createDocumentFragment();
 
+    // A secretaria só consulta: o botão abre a mensagem para leitura.
+    const secretaria = await ehSecretaria();
+
     for (const registro of mensagens) {
       const linha = document.createElement("tr");
 
@@ -152,7 +156,7 @@ async function carregarPendentes() {
 
         botaoAnalisar.type = "button";
         botaoAnalisar.className = "envio-botao";
-        botaoAnalisar.textContent = "Analisar";
+        botaoAnalisar.textContent = secretaria ? "Ver" : "Analisar";
 
         botaoAnalisar.addEventListener("click", () => {
         const dialogo = document.querySelector("#dialogo-analise");
@@ -222,6 +226,9 @@ dialogoAnalise.addEventListener("cancel", (evento) => {
 
 async function registrarDecisao(decisao) {
   if (analisando || editando) return;
+
+  // Os botões já ficam ocultos para a secretaria; o banco também recusa.
+  if (await ehSecretaria()) return;
 
   const mensagemId = dialogoAnalise.dataset.mensagemId;
 

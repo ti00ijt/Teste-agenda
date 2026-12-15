@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="coordenacao.css">
 </head>
 
-<body class="tela-cadastro-turma">
+<body class="tela-cadastro-turma" data-perfil="coordenacao secretaria">
 
   <!-- Cabeçalho -->
   <header class="cadturma-cabecalho">
@@ -137,7 +137,7 @@
               <th scope="col">Turma</th>
               <th scope="col">Ensino</th>
               <th scope="col">Período</th>
-              <th scope="col">Ação</th>
+              <th scope="col" class="somente-coordenacao">Ação</th>
             </tr>
           </thead>
 
@@ -156,5 +156,6 @@
     Colégio Global • Educação unitária
   </footer>
  <script type="module" src="../scripts/cadastrar-turma.js"></script>
+ <script type="module" src="../scripts/verificar-acesso.js"></script>
 </body>
 </html>

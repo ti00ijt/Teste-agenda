@@ -2271,3 +2271,35 @@ body.tela-cadastro-turma {
   font-size: 12px;
   font-weight: 700;
 }
+
+/* =========================================================
+   Perfil secretaria
+   ========================================================= */
+
+/* Nada aparece antes de verificar a conta e o perfil
+   (evita mostrar botões restritos por um instante). */
+body[data-perfil]:not([data-acesso="liberado"]) {
+  visibility: hidden;
+}
+
+/* Itens exclusivos da coordenação ficam ocultos para a secretaria. */
+body[data-perfil-atual="secretaria"] .somente-coordenacao {
+  display: none !important;
+}
+
+/* Itens que só aparecem para a secretaria. */
+body:not([data-perfil-atual="secretaria"]) .somente-secretaria {
+  display: none !important;
+}
+
+/* "Cadastrado por: Secretaria (nome)" nas listas. */
+.autoria-secretaria {
+  display: inline-block;
+  margin: 4px 0 0;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #eef3ff;
+  color: #284a8f;
+  font-size: 12px;
+  font-weight: 600;
+}

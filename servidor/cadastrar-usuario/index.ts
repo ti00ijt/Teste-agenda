@@ -29,20 +29,33 @@ Deno.serve(async (req) => {
       const codigo = perfilError.code || "sem_codigo";
       return reply(503, { erro: `Não foi possível conferir seu acesso (código: ${codigo}).` });
     }
-    if (perfil?.perfil !== "coordenacao" || !perfil.ativo) {
-      return reply(403, { erro: "Cadastro permitido somente à coordenação ativa." });
+    // Coordenação e secretaria cadastram alunos e professores;
+    // somente a coordenação cadastra a secretaria.
+    if (!["coordenacao", "secretaria"].includes(perfil?.perfil ?? "") || !perfil?.ativo) {
+      return reply(403, { erro: "Cadastro permitido somente à coordenação ou secretaria ativa." });
     }
     let body;
     try { body = await req.json(); } catch { return reply(400, { erro: "Dados inválidos." }); }
-    if (!body || !["aluno", "professor"].includes(body.tipo)
+    if (body?.tipo === "secretaria") {
+      if (perfil.perfil !== "coordenacao") {
+        return reply(403, { erro: "Somente a coordenação pode cadastrar a secretaria." });
+      }
+      // Para a secretaria, o identificador é o próprio e-mail de acesso.
+      if (typeof body.email === "string") body.identificador = body.email;
+    }
+    if (!body || !["aluno", "professor", "secretaria"].includes(body.tipo)
       || typeof body.nome !== "string" || !body.nome.trim() || body.nome.length > 150
-      || typeof body.identificador !== "string" || !body.identificador.trim() || body.identificador.length > 100
+      || typeof body.identificador !== "string" || !body.identificador.trim() || body.identificador.length > 254
       || typeof body.senha !== "string" || body.senha.length < 8 || body.senha.length > 128) {
-      return reply(400, { erro: "Preencha nome, RA ou código e uma senha de 8 a 128 caracteres." });
+      return reply(400, { erro: "Preencha nome, RA, código ou e-mail e uma senha de 8 a 128 caracteres." });
     }
     const identificador = body.identificador.trim();
     let email: string;
-    if (body.tipo === "aluno") {
+    if (body.tipo === "secretaria") {
+      email = identificador.toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return reply(400, { erro: "Informe um e-mail válido." });
+      if (email.endsWith("@agenda.invalid")) return reply(400, { erro: "Use o e-mail real da secretaria." });
+    } else if (body.tipo === "aluno") {
       if (!/^[a-z0-9._-]+$/i.test(identificador) || !uuid.test(body.turma_id ?? "")) {
         return reply(400, { erro: "Selecione a turma e informe um RA com letras, números, ponto, hífen ou sublinhado." });
       }
@@ -58,11 +71,14 @@ Deno.serve(async (req) => {
       if (email.endsWith("@agenda.invalid")) return reply(400, { erro: "Use o e-mail real do professor." });
     }
     // Não vincula automaticamente uma conta a um cadastro antigo.
-    const { data: existente, error: consultaError } = await admin
-      .from(body.tipo === "aluno" ? "alunos" : "professores")
-      .select("id").eq(body.tipo === "aluno" ? "ra" : "codigo", identificador).limit(1);
-    if (consultaError) return reply(503, { erro: "Não foi possível conferir cadastros existentes." });
-    if (existente?.length) return reply(409, { erro: "Este RA ou código já está cadastrado. Não repita o cadastro; o acesso existente precisa ser conferido." });
+    // (A secretaria não tem cadastro em outra tabela; o Auth recusa e-mail repetido.)
+    if (body.tipo !== "secretaria") {
+      const { data: existente, error: consultaError } = await admin
+        .from(body.tipo === "aluno" ? "alunos" : "professores")
+        .select("id").eq(body.tipo === "aluno" ? "ra" : "codigo", identificador).limit(1);
+      if (consultaError) return reply(503, { erro: "Não foi possível conferir cadastros existentes." });
+      if (existente?.length) return reply(409, { erro: "Este RA ou código já está cadastrado. Não repita o cadastro; o acesso existente precisa ser conferido." });
+    }
 
     // Somente cria contas pelo Admin Auth; a sessão da coordenação é preservada.
     const { data: criada, error: criarError } = await admin.auth.admin.createUser({

@@ -10,6 +10,8 @@ const mensagem = document.querySelector("#mensagem-login");
 // Caminhos relativos à página de login.
 const paginas = new Map([
   ["coordenacao", "coordenacao/coordenacao.html"],
+  // A secretaria usa as páginas da coordenação, com permissões menores.
+  ["secretaria", "coordenacao/coordenacao.html"],
   ["professor", "Professor/painel.professor.html"],
   ["aluno", "aluno/painelAluno.html"]
 ]);

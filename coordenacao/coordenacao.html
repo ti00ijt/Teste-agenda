@@ -20,7 +20,7 @@
  </style>
 </head>
 
-<body class="tela-coordenacao" data-perfil="coordenacao">
+<body class="tela-coordenacao" data-perfil="coordenacao secretaria">
 
   <!-- Cabeçalho -->
   <header class="coord-cabecalho">
@@ -90,6 +90,11 @@
           Cadastrar aluno
         </a>
 
+        <!-- Somente a coordenação cadastra a secretaria. -->
+        <a class="somente-coordenacao" href="cadastrar-secretaria.html">
+          Cadastrar secretaria
+        </a>
+
         <!--<p class="coord-menu-titulo">CONSULTAS</p>
 
         <a href="historico-sala.html">
@@ -109,11 +114,19 @@
       >
         <p class="coord-categoria">ÁREA ADMINISTRATIVA</p>
 
-        <h1 id="titulo-coordenacao">Coordenação</h1>
+        <h1 id="titulo-coordenacao">
+          <span class="somente-coordenacao">Coordenação</span>
+          <span class="somente-secretaria">Secretaria</span>
+        </h1>
 
-        <p>
+        <p class="somente-coordenacao">
           Acompanhe as mensagens enviadas pelos professores
           e gerencie os cadastros do colégio.
+        </p>
+        <p class="somente-secretaria">
+          Consulte as mensagens enviadas pelos professores
+          e faça os cadastros do colégio. Aprovar, editar e
+          arquivar continuam com a coordenação.
         </p>
       </section>
 
@@ -121,7 +134,10 @@
       <section aria-labelledby="titulo-aprovacoes">
 
         <div class="coord-secao-topo">
-          <h2 id="titulo-aprovacoes">Aprovação de mensagens</h2>
+          <h2 id="titulo-aprovacoes">
+            <span class="somente-coordenacao">Aprovação de mensagens</span>
+            <span class="somente-secretaria">Mensagens aguardando aprovação</span>
+          </h2>
           <p>Selecione uma categoria para consultar.</p>
         </div>
 
@@ -145,7 +161,8 @@
             </p>
 
             <span class="coord-acessar">
-              Analisar tarefas
+              <span class="somente-coordenacao">Analisar tarefas</span>
+              <span class="somente-secretaria">Ver tarefas</span>
               <span aria-hidden="true">→</span>
             </span>
           </a>
@@ -169,7 +186,8 @@
             </p>
 
             <span class="coord-acessar">
-              Analisar avisos
+              <span class="somente-coordenacao">Analisar avisos</span>
+              <span class="somente-secretaria">Ver avisos</span>
               <span aria-hidden="true">→</span>
             </span>
           </a>
@@ -193,7 +211,8 @@
             </p>
 
             <span class="coord-acessar">
-              Analisar bilhetes
+              <span class="somente-coordenacao">Analisar bilhetes</span>
+              <span class="somente-secretaria">Ver bilhetes</span>
               <span aria-hidden="true">→</span>
             </span>
           </a>

@@ -6,6 +6,7 @@ const paginaLogin = new URL("../index.html", import.meta.url);
 
 const paineis = new Map([
   ["coordenacao", "../coordenacao/coordenacao.html"],
+  ["secretaria", "../coordenacao/coordenacao.html"],
   ["professor", "../Professor/painel.professor.html"],
   ["aluno", "../aluno/painelAluno.html"]
 ]);
@@ -47,10 +48,14 @@ async function verificarAcesso() {
       return;
     }
 
-    // 3. Compara o perfil da conta com o permitido na página.
-    const perfilPermitido = document.body.dataset.perfil;
+    // 3. Compara o perfil da conta com os permitidos na página.
+    // data-perfil pode listar mais de um, separados por espaço
+    // (ex.: "coordenacao secretaria").
+    const perfisPermitidos = (document.body.dataset.perfil ?? "")
+      .split(/\s+/)
+      .filter(Boolean);
 
-    if (perfil.perfil !== perfilPermitido) {
+    if (!perfisPermitidos.includes(perfil.perfil)) {
       const caminho = paineis.get(perfil.perfil);
 
       const destino = caminho
@@ -62,6 +67,8 @@ async function verificarAcesso() {
     }
 
     // 4. Mostra o conteúdo apenas após a verificação.
+    // data-perfil-atual permite ao CSS esconder itens por perfil.
+    document.body.dataset.perfilAtual = perfil.perfil;
     document.body.dataset.acesso = "liberado";
 
   } catch {

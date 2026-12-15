@@ -1,4 +1,5 @@
 import { supabase } from "./supabase.js";
+import { ehSecretaria, confirmarAcaoSecretaria, criarAutoria } from "./permissoes.js";
 //alert("O JavaScript de turmas carregou");//
 const nome = document.querySelector("#nome-turma");
 const ensino = document.querySelector("#ensino-turma");
@@ -42,7 +43,18 @@ botao.addEventListener("click", async () => {
     ano_letivo: Number(ano.value)
   };
 
+  // Marca a ação antes da confirmação para evitar cliques repetidos.
   salvando = true;
+
+  const confirmou = await confirmarAcaoSecretaria(
+    `Cadastrar a turma ${dadosTurma.nome} — ${dadosTurma.ano_letivo}?`
+  );
+
+  if (!confirmou) {
+    salvando = false;
+    return;
+  }
+
   botao.disabled = true;
 
   const textoOriginal = botao.textContent;
@@ -131,12 +143,18 @@ async function carregarTurmas() {
   try {
     const { data: turmas, error } = await supabase
       .from("turmas")
-      .select("id, nome, ensino, periodo, ano_letivo")
+      .select(`
+        id, nome, ensino, periodo, ano_letivo,
+        criador:perfis!turmas_criado_por_fkey ( nome, perfil )
+      `)
       .eq("ativo", true)
       .order("ano_letivo", { ascending: false })
       .order("nome", { ascending: true });
 
     if (error) throw error;
+
+    // A secretaria não arquiva turmas: a coluna Ação não aparece para ela.
+    const secretaria = await ehSecretaria();
 
     contadorTurmas.textContent =
       `${turmas.length} ${turmas.length === 1 ? "turma" : "turmas"}`;
@@ -155,6 +173,20 @@ async function carregarTurmas() {
       celulaNome.scope = "row";
       celulaNome.textContent = `${turma.nome} — ${turma.ano_letivo}`;
 
+      const autoria = criarAutoria(turma.criador, "Cadastrada");
+      if (autoria) celulaNome.append(autoria);
+
+      linha.append(
+        celulaNome,
+        criarCelula(nomesEnsino[turma.ensino] ?? turma.ensino),
+        criarCelula(nomesPeriodo[turma.periodo] ?? turma.periodo)
+      );
+
+      if (secretaria) {
+        linhas.append(linha);
+        continue;
+      }
+
       const celulaAcao = document.createElement("td");
 
       const botaoArquivar = document.createElement("button");
@@ -172,13 +204,7 @@ async function carregarTurmas() {
       });
 
       celulaAcao.append(botaoArquivar);
-
-      linha.append(
-        celulaNome,
-        criarCelula(nomesEnsino[turma.ensino] ?? turma.ensino),
-        criarCelula(nomesPeriodo[turma.periodo] ?? turma.periodo),
-        celulaAcao
-      );
+      linha.append(celulaAcao);
 
       linhas.append(linha);
     }
@@ -203,6 +229,9 @@ carregarTurmas();
 
 
 async function arquivarTurma(turma, botaoArquivar) {
+  // Somente a coordenação arquiva (o banco também bloqueia).
+  if (await ehSecretaria()) return;
+
   const confirmou = window.confirm(
     `Arquivar ${turma.nome} — ${turma.ano_letivo}?\n\n` +
     "A turma sairá da lista de ativas, mas continuará no banco."

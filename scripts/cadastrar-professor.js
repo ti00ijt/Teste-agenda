@@ -1,6 +1,7 @@
 import { supabase } from "./supabase.js";
 import { cadastrarComAcesso } from "./cadastro-com-acesso.js";
 import { criarBotaoRedefinirSenha } from "./redefinir-senha.js";
+import { ehSecretaria, confirmarAcaoSecretaria, criarAutoria, textoAutoria } from "./permissoes.js";
 
 const formulario = document.querySelector("#form-cadastro-professor");
 const nome = document.querySelector("#nome-professor");
@@ -37,6 +38,17 @@ formulario.addEventListener("submit", async (evento) => {
   };
 
   salvando = true;
+
+  const confirmou = await confirmarAcaoSecretaria(
+    `Cadastrar o professor ${dadosProfessor.nome} (código ${dadosProfessor.codigo}) ` +
+    `com ${dadosProfessor.materias.length} matéria(s)?`
+  );
+
+  if (!confirmou) {
+    salvando = false;
+    return;
+  }
+
   botao.disabled = true;
   nome.readOnly = true;
   codigo.readOnly = true;
@@ -101,12 +113,17 @@ async function carregarProfessores() {
         nome,
         codigo,
         ativo,
+        criado_por,
+        criador:perfis!professores_criado_por_fkey ( nome, perfil ),
         professor_materias (
+          criado_por,
+          criador:perfis!professor_materias_criado_por_fkey ( nome, perfil ),
           materia:materias (
             nome
           ),
           professor_materia_turmas (
             ativo,
+            criador:perfis!professor_materia_turmas_criado_por_fkey ( nome, perfil ),
             turma:turmas (
               nome,
               ensino,
@@ -134,6 +151,10 @@ async function carregarProfessores() {
     }
 
     contadorProfessores.textContent = String(professores.length);
+
+    // A secretaria não arquiva/reativa professores nem redefine senha.
+    const secretaria = await ehSecretaria();
+    if (consulta !== consultaAtual) return;
 
     for (const professor of professores) {
       const item = document.createElement("li");
@@ -185,12 +206,21 @@ for (const vinculo of vinculosOrdenados) {
 
   bloco.append(tituloMateria);
 
+  // Matéria adicionada depois do cadastro do professor.
+  if (vinculo.criado_por !== professor.criado_por) {
+    const autoriaMateria = criarAutoria(vinculo.criador, "Matéria vinculada");
+    if (autoriaMateria) bloco.append(autoriaMateria);
+  }
+
   const vinculosAtivos = (
     vinculo.professor_materia_turmas ?? []
   ).filter((vinculoTurma) => vinculoTurma.ativo);
 
   const turmas = vinculosAtivos
-    .map((vinculoTurma) => vinculoTurma.turma)
+    .map((vinculoTurma) => ({
+      ...vinculoTurma.turma,
+      autoria: textoAutoria(vinculoTurma.criador, "vinculada")
+    }))
     .filter((turma) => turma?.ativo)
     .sort((a, b) =>
       b.ano_letivo - a.ano_letivo ||
@@ -211,7 +241,8 @@ for (const vinculo of vinculosOrdenados) {
             `${turma.nome} • ` +
             `${ensinos[turma.ensino] ?? turma.ensino} • ` +
             `${periodos[turma.periodo] ?? turma.periodo} • ` +
-            `${turma.ano_letivo}`;
+            `${turma.ano_letivo}` +
+            (turma.autoria ? ` — ${turma.autoria}` : "");
 
           listaTurmas.append(linha);
         }
@@ -222,11 +253,12 @@ for (const vinculo of vinculosOrdenados) {
       materiasProfessor.append(bloco);
     }
 
-    item.append(
-      nomeProfessor,
-      codigoProfessor,
-      materiasProfessor
-    );
+    item.append(nomeProfessor, codigoProfessor);
+
+    const autoriaProfessor = criarAutoria(professor.criador, "Cadastrado");
+    if (autoriaProfessor) item.append(autoriaProfessor);
+
+    item.append(materiasProfessor);
     const acoesProfessor = document.createElement("div");
     acoesProfessor.className = "cadprof-acoes-registro";
     if (professor.ativo) {
@@ -249,8 +281,12 @@ acoesProfessor.append(adicionarMateria);
     abrirTurmasProfessor(professor);
   });
 
-acoesProfessor.append(vincularTurma, criarBotaoRedefinirSenha("professor", professor));
+acoesProfessor.append(vincularTurma);
+  if (!secretaria) {
+    acoesProfessor.append(criarBotaoRedefinirSenha("professor", professor));
+  }
     }
+    if (!secretaria) {
     const botaoEstado = document.createElement("button");
     botaoEstado.type = "button";
     botaoEstado.className = professor.ativo ? "cadprof-arquivar" : "cadprof-reativar";
@@ -258,6 +294,7 @@ acoesProfessor.append(vincularTurma, criarBotaoRedefinirSenha("professor", profe
     botaoEstado.setAttribute("aria-label", `${professor.ativo ? "Arquivar" : "Reativar"} ${professor.nome}, código ${professor.codigo}`);
     botaoEstado.addEventListener("click", () => alterarEstadoProfessor(professor, botaoEstado));
     acoesProfessor.append(botaoEstado);
+    }
     item.append(acoesProfessor);
       listaProfessores.append(item);
     }
@@ -278,6 +315,8 @@ acoesProfessor.append(vincularTurma, criarBotaoRedefinirSenha("professor", profe
 
 async function alterarEstadoProfessor(professor, controle) {
   if (alterandoEstadoProfessor) return;
+  // Somente a coordenação arquiva/reativa (o banco também bloqueia).
+  if (await ehSecretaria()) return;
   const reativar = !professor.ativo;
   const acao = reativar ? "Reativar" : "Arquivar";
   if (!window.confirm(`${acao} ${professor.nome}, código ${professor.codigo}?\n\n` +
@@ -517,6 +556,17 @@ salvarVinculo.addEventListener("click", async () => {
   const materiaId = materiaDoVinculo.value;
 
   salvandoVinculo = true;
+
+  const confirmou = await confirmarAcaoSecretaria(
+    `Vincular a matéria ${materiaDoVinculo.selectedOptions[0]?.textContent ?? ""} ` +
+    `ao professor ${professorDoVinculo.textContent}?`
+  );
+
+  if (!confirmou) {
+    salvandoVinculo = false;
+    return;
+  }
+
   salvarVinculo.disabled = true;
   cancelarVinculo.disabled = true;
   materiaDoVinculo.disabled = true;
@@ -739,6 +789,18 @@ salvarTurmaProfessor.addEventListener("click", async () => {
   const nomeTurma = campoTurmaProfessor.selectedOptions[0].textContent;
 
   salvandoTurmaProfessor = true;
+
+  const confirmou = await confirmarAcaoSecretaria(
+    `Vincular ${nomeProfessorTurma.textContent} à turma ${nomeTurma} ` +
+    `em ${nomeMateria}?`
+  );
+
+  if (!confirmou) {
+    salvandoTurmaProfessor = false;
+    atualizarBotaoTurmaProfessor();
+    return;
+  }
+
   campoVinculoMateria.disabled = true;
   campoTurmaProfessor.disabled = true;
   fecharTurmaProfessor.disabled = true;
