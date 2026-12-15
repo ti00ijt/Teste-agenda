@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Boletins | Colégio Global</title>
+
+  <link rel="stylesheet" href="coordenacao.css">
+  <link rel="stylesheet" href="../estilos/boletim.css">
+</head>
+
+<!-- Somente coordenação e secretaria geram e imprimem boletins. -->
+<body class="tela-cadastro-aluno" data-perfil="coordenacao secretaria">
+
+  <header class="cadaluno-cabecalho">
+    <div class="cadaluno-container cadaluno-topo">
+      <img
+        class="cadaluno-logo"
+        src="../imagens/img.png"
+        alt="Colégio Global"
+      >
+
+      <nav aria-label="Navegação">
+        <a href="coordenacao.html" class="cadaluno-voltar acao-voltar">
+          Voltar
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="cadaluno-container cadaluno-conteudo">
+
+    <section class="nao-imprimir">
+      <h1>Boletins</h1>
+      <p class="cadaluno-descricao">
+        Escolha a turma e o aluno (ou a turma inteira) e toque em
+        <strong>Imprimir</strong>. Cada aluno sai numa folha A4.
+        Para gerar PDF, escolha "Salvar como PDF" na janela de impressão.
+      </p>
+
+      <div class="cadaluno-cartao">
+        <div class="boletim-controles">
+          <label>Turma
+            <select id="turma">
+              <option value="">Carregando turmas...</option>
+            </select>
+          </label>
+          <label>Aluno
+            <select id="aluno" disabled>
+              <option value="">Todos os alunos da turma</option>
+            </select>
+          </label>
+          <button class="boletim-imprimir" id="imprimir" type="button" disabled>
+            🖨 Imprimir
+          </button>
+        </div>
+        <p class="boletim-aviso" id="mensagem" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <div class="boletim-folhas" id="folhas"></div>
+  </main>
+
+  <footer class="cadaluno-rodape">
+    Colégio Global • Educação unitária
+  </footer>
+
+  <script type="module" src="../scripts/boletim.js"></script>
+  <script type="module" src="../scripts/verificar-acesso.js"></script>
+</body>
+</html>
