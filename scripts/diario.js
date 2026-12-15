@@ -7,6 +7,8 @@ import { obterPerfilAtual } from "./permissoes.js";
 // e falta justificada (só a coordenação marca).
 
 const FUSO = "America/Sao_Paulo";
+const MEDIA_MINIMA = 5;      // média para aprovação (mesma regra do boletim)
+const MINIMO_AVALIACOES = 3; // avaliações por bimestre
 const ROTULO = { P: "Presente", F: "Falta", J: "Justificada" };
 const CURTO = { P: "✓", F: "✗", J: "J" };
 const ENSINOS = { "fundamental-1": "Fundamental I", "fundamental-2": "Fundamental II", medio: "Ensino Médio" };
@@ -701,7 +703,6 @@ const nt = {
   formTitulo: $("#av-form-titulo"),
   nome: $("#av-nome"),
   data: $("#av-data"),
-  peso: $("#av-peso"),
   salvarAv: $("#av-salvar"),
   cancelar: $("#av-cancelar"),
   cartao: $("#cartao-notas"),
@@ -716,7 +717,6 @@ const nt = {
 };
 
 const formatoNota = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 2 });
-const formatoPeso = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 2 });
 
 let editandoAvaliacao = null; // id da avaliação no formulário (null = nova)
 
@@ -737,6 +737,16 @@ async function abrirNotas() {
   const editar = podeEditarNotas();
   nt.nova.hidden = !editar;
   nt.form.hidden = true;
+
+  // Todo bimestre começa com 3 avaliações ("Avaliação 1, 2 e 3").
+  if (editar) {
+    const { error } = await supabase.rpc("garantir_avaliacoes_minimas", {
+      p_vinculo_turma_id: estado.vinculoId,
+      p_bimestre_id: estado.bimestre.id
+    });
+    if (error) console.error("Erro ao criar as avaliações mínimas:", error);
+  }
+
   await carregarAvaliacoes();
 
   if (estado.avaliacaoId && avaliacaoAtual()) await abrirAvaliacao(estado.avaliacaoId);
@@ -751,7 +761,7 @@ async function carregarAvaliacoes() {
   try {
     const { data, error } = await supabase
       .from("diario_avaliacoes")
-      .select("id, nome, data, peso, notas:diario_notas ( aluno_id )")
+      .select("id, nome, data, notas:diario_notas ( aluno_id )")
       .eq("vinculo_turma_id", estado.vinculoId)
       .eq("bimestre_id", estado.bimestre.id)
       .order("data")
@@ -780,7 +790,7 @@ function desenharAvaliacoes() {
 
     const texto = criar("span");
     texto.append(criar("b", "", av.nome));
-    texto.append(criar("small", "", `Peso ${formatoPeso.format(av.peso)} • ${dataBR(av.data)}`));
+    texto.append(criar("small", "", dataBR(av.data)));
 
     const lancadas = av.notas?.length ?? 0;
     botao.append(texto, criar("span", "diario-selo" + (lancadas ? " ok" : " pend"),
@@ -807,8 +817,12 @@ async function abrirAvaliacao(id) {
 
   const editar = podeEditarNotas();
   nt.cartao.hidden = false;
-  nt.titulo.textContent = `${av.nome} (peso ${formatoPeso.format(av.peso)})`;
+  nt.titulo.textContent = av.nome;
   nt.acoes.hidden = !editar;
+  // Não deixa o bimestre ficar com menos de 3 avaliações.
+  const minimo = estado.avaliacoes.length <= MINIMO_AVALIACOES;
+  nt.excluir.disabled = minimo;
+  nt.excluir.title = minimo ? `O bimestre precisa de pelo menos ${MINIMO_AVALIACOES} avaliações.` : "";
   nt.listaNotas.replaceChildren();
   nt.notasMensagem.textContent = "Carregando alunos...";
   marcarSujo(false);
@@ -895,11 +909,6 @@ function abrirFormulario(av = null) {
   nt.formTitulo.textContent = av ? "Editar avaliação" : "Nova avaliação";
   nt.salvarAv.textContent = av ? "Salvar alterações" : "Criar avaliação";
   nt.nome.value = av?.nome ?? "";
-  const peso = av ? String(Number(av.peso)) : "1";
-  if (![...nt.peso.options].some((o) => o.value === peso)) {
-    nt.peso.add(new Option(formatoPeso.format(Number(peso)), peso));
-  }
-  nt.peso.value = peso;
   nt.data.min = estado.bimestre.data_inicio;
   nt.data.max = estado.bimestre.data_fim;
   const h = hoje();
@@ -927,9 +936,6 @@ nt.form.addEventListener("submit", async (evento) => {
   nt.nome.value = nt.nome.value.trim();
   if (!nt.form.reportValidity()) return;
 
-  const peso = Number(nt.peso.value);
-  if (!(peso > 0 && peso <= 10)) { avisar("O peso deve ser maior que 0 e no máximo 10."); return; }
-
   estado.salvando = true;
   nt.salvarAv.disabled = true;
 
@@ -939,7 +945,7 @@ nt.form.addEventListener("submit", async (evento) => {
       p_vinculo_turma_id: estado.vinculoId,
       p_nome: nt.nome.value,
       p_data: nt.data.value,
-      p_peso: peso
+      p_peso: 1 // toda avaliação vale igual (o banco também força 1)
     });
 
     if (error) throw error;
@@ -1021,7 +1027,7 @@ async function carregarMedias() {
       const media = a.media === null ? null : Number(a.media);
       linha.append(
         criar("td", "", `${i + 1}. ${a.nome}`),
-        criar("td", media !== null && media < 6 ? "baixa" : "", media === null ? "—" : formatoNota.format(media)),
+        criar("td", media !== null && media < MEDIA_MINIMA ? "baixa" : "", media === null ? "—" : formatoNota.format(media)),
         criar("td", "", `${a.avaliacoes_com_nota} de ${a.total_avaliacoes}`)
       );
       corpo.append(linha);
@@ -1232,7 +1238,7 @@ async function carregarResumo() {
       }),
       supabase
         .from("diario_avaliacoes")
-        .select("id, nome, peso, data, notas:diario_notas ( aluno_id, nota )")
+        .select("id, nome, data, notas:diario_notas ( aluno_id, nota )")
         .eq("vinculo_turma_id", estado.vinculoId)
         .eq("bimestre_id", estado.bimestre.id)
         .order("data")
@@ -1264,11 +1270,7 @@ async function carregarResumo() {
     const linhaCabeca = criar("tr");
     linhaCabeca.append(criar("th", "", "Aluno"), criar("th", "", "Faltas"),
       criar("th", "", "Just."), criar("th", "", "Freq."));
-    for (const av of avaliacoes.data) {
-      const th = criar("th", "", av.nome);
-      th.append(criar("br"), `(p${formatoPeso.format(av.peso)})`);
-      linhaCabeca.append(th);
-    }
+    for (const av of avaliacoes.data) linhaCabeca.append(criar("th", "", av.nome));
     linhaCabeca.append(criar("th", "", "Média"));
     cabeca.append(linhaCabeca);
 
@@ -1296,11 +1298,11 @@ async function carregarResumo() {
 
       for (const av of avaliacoes.data) {
         const nota = notas.get(av.id).get(aluno.aluno_id);
-        linha.append(criar("td", nota !== undefined && nota < 6 ? "baixa" : "",
+        linha.append(criar("td", nota !== undefined && nota < MEDIA_MINIMA ? "baixa" : "",
           nota === undefined ? "—" : formatoNota.format(nota)));
       }
 
-      const celulaMedia = criar("td", media !== null && media < 6 ? "baixa" : "");
+      const celulaMedia = criar("td", media !== null && media < MEDIA_MINIMA ? "baixa" : "");
       celulaMedia.append(criar("b", "", media === null ? "—" : formatoNota.format(media)));
       linha.append(celulaMedia);
       corpo.append(linha);
