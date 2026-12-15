@@ -12,7 +12,7 @@
   <title>Coordenação | Colégio Global</title>
 
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="coordenacao.css">
+  <link rel="stylesheet" href="coordenacao.css?v=20261215-mascote-palco">
   <style>
   body[data-perfil]:not([data-acesso="liberado"]) {
     visibility: hidden;
@@ -33,11 +33,69 @@
 
     <!-- Resumo das mensagens aguardando aprovação -->
     <nav class="coord-notificacoes" aria-label="Notificações">
-      <span class="coord-notif-total" role="status">
-        <span aria-hidden="true">🔔</span>
-        <strong id="notif-total">…</strong>
-        <span id="notif-total-rotulo">notificações</span>
-      </span>
+      <!-- Mascote: o globo do colégio segurando a placa com o total. -->
+      <div class="coord-notif-total coord-mascote" role="status" aria-live="polite">
+        <svg class="coord-mascote-globo" viewBox="0 0 120 100" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="mascote-cor" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#40d0fb"/>
+              <stop offset="1" stop-color="#5d56f5"/>
+            </linearGradient>
+            <clipPath id="mascote-recorte">
+              <circle cx="60" cy="44" r="38"/>
+            </clipPath>
+          </defs>
+
+          <!-- Bracinhos (atrás do globo) -->
+          <path d="M27 56 Q12 72 25 88" fill="none" stroke="#4f78f4" stroke-width="6" stroke-linecap="round"/>
+          <path d="M93 56 Q108 72 95 88" fill="none" stroke="#4f78f4" stroke-width="6" stroke-linecap="round"/>
+
+          <!-- Globo listrado, como o do logo -->
+          <circle cx="60" cy="44" r="38" fill="url(#mascote-cor)"/>
+          <g clip-path="url(#mascote-recorte)" fill="none" stroke="#ffffff" stroke-width="3.2" opacity="0.6">
+            <line x1="0" y1="16" x2="120" y2="16"/>
+            <line x1="0" y1="27" x2="120" y2="27"/>
+            <line x1="0" y1="63" x2="120" y2="63"/>
+            <line x1="0" y1="74" x2="120" y2="74"/>
+            <path d="M74 4 Q92 44 74 84"/>
+            <path d="M46 4 Q28 44 46 84"/>
+          </g>
+
+          <!-- Rostinho -->
+          <ellipse cx="48" cy="42" rx="5.5" ry="7" fill="#1f2340"/>
+          <ellipse cx="72" cy="42" rx="5.5" ry="7" fill="#1f2340"/>
+          <circle cx="50" cy="39" r="2.2" fill="#ffffff"/>
+          <circle cx="74" cy="39" r="2.2" fill="#ffffff"/>
+          <circle cx="47" cy="45" r="1" fill="#ffffff"/>
+          <circle cx="71" cy="45" r="1" fill="#ffffff"/>
+          <ellipse cx="39" cy="52" rx="5.5" ry="3.2" fill="#ff8fb3" opacity="0.85"/>
+          <ellipse cx="81" cy="52" rx="5.5" ry="3.2" fill="#ff8fb3" opacity="0.85"/>
+          <path d="M53 53 Q60 61 67 53" fill="none" stroke="#1f2340" stroke-width="3" stroke-linecap="round"/>
+
+          <!-- Mãozinhas segurando a placa -->
+          <circle cx="25" cy="88" r="5.5" fill="#5d56f5"/>
+          <circle cx="95" cy="88" r="5.5" fill="#5d56f5"/>
+        </svg>
+
+        <span class="coord-placa">
+          <strong id="notif-total">…</strong>
+          <span id="notif-total-rotulo">notificações</span>
+        </span>
+
+        <!-- Perninhas dançantes (aparecem embaixo da placa) -->
+        <svg class="coord-mascote-pernas" viewBox="0 0 60 26" aria-hidden="true" focusable="false">
+          <g class="perna perna-esq">
+            <path d="M22 0 L20 17" stroke="#4f78f4" stroke-width="5" stroke-linecap="round"/>
+            <ellipse cx="16.5" cy="20.5" rx="7" ry="4" fill="#c8102e"/>
+            <ellipse cx="14" cy="19.5" rx="2.2" ry="1.2" fill="#ffffff" opacity="0.7"/>
+          </g>
+          <g class="perna perna-dir">
+            <path d="M38 0 L40 17" stroke="#4f78f4" stroke-width="5" stroke-linecap="round"/>
+            <ellipse cx="43.5" cy="20.5" rx="7" ry="4" fill="#c8102e"/>
+            <ellipse cx="41" cy="19.5" rx="2.2" ry="1.2" fill="#ffffff" opacity="0.7"/>
+          </g>
+        </svg>
+      </div>
 
       <a class="coord-notif-item" href="aprovacoes.html?tipo=tarefa">
         Tarefas <span class="coord-notif-num" id="notif-tarefa">…</span>

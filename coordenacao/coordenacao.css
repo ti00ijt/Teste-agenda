@@ -333,13 +333,28 @@ body.tela-coordenacao {
 }
 
 /* Resumo de notificações no cabeçalho */
+/* O mascote dança em cima das notificações: ele na linha de cima,
+   Tarefas / Avisos / Bilhetes embaixo, como um palco. */
 .tela-coordenacao .coord-notificacoes {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+  display: grid;
+  grid-template-columns: repeat(3, auto);
   justify-content: center;
-  gap: 8px;
+  justify-items: center;
+  align-items: end;
+  column-gap: 8px;
+  row-gap: 0;
   margin-left: auto;
+}
+
+.tela-coordenacao .coord-notificacoes .coord-mascote {
+  grid-column: 1 / -1;
+  margin-bottom: -3px; /* os sapatinhos encostam nas notificações */
+}
+
+.tela-coordenacao .coord-notificacoes .coord-notif-item {
+  position: relative;
+  z-index: 1;
+  background: #fff;
 }
 
 .tela-coordenacao .coord-notif-total {
@@ -356,6 +371,122 @@ body.tela-coordenacao {
 .tela-coordenacao .coord-notif-total.tem-pendencia {
   background: #c8102e;
   color: #fff;
+}
+
+/* Mascote: globo do colégio segurando a placa com o total */
+.tela-coordenacao .coord-mascote,
+.tela-coordenacao .coord-mascote.tem-pendencia {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #333;
+}
+
+.tela-coordenacao .coord-mascote-globo {
+  position: relative;
+  z-index: 2;
+  display: block;
+  width: 78px;
+  height: auto;
+}
+
+.tela-coordenacao .coord-placa {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 80px;
+  margin-top: -13px;
+  padding: 6px 10px 4px;
+  border: 3px solid #5d56f5;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 3px 0 #3d38b8;
+  line-height: 1.1;
+  text-align: center;
+}
+
+.tela-coordenacao .coord-placa strong {
+  color: #2b2b2b;
+  font-size: 21px;
+}
+
+.tela-coordenacao .coord-placa span {
+  color: #555;
+  font-size: 11px;
+}
+
+/* Com notificações: placa vermelha e o globo pulando de leve */
+.tela-coordenacao .coord-mascote.tem-pendencia .coord-placa {
+  border-color: #c8102e;
+  box-shadow: 0 3px 0 #8c0b20;
+}
+
+.tela-coordenacao .coord-mascote.tem-pendencia .coord-placa strong {
+  color: #c8102e;
+}
+
+/* Perninhas embaixo da placa */
+.tela-coordenacao .coord-mascote-pernas {
+  position: relative;
+  z-index: 0;
+  display: block;
+  width: 52px;
+  height: auto;
+  margin-top: -1px;
+}
+
+.tela-coordenacao .coord-mascote-pernas .perna {
+  transform-box: fill-box;
+  transform-origin: top center;
+}
+
+/* Dança: o corpo balança e as perninhas chutam uma de cada vez */
+.tela-coordenacao .coord-mascote {
+  transform-origin: bottom center;
+  animation: coord-mascote-danca 1.2s ease-in-out infinite;
+}
+
+.tela-coordenacao .coord-mascote-pernas .perna-esq {
+  animation: coord-mascote-chute 0.6s ease-in-out infinite alternate;
+}
+
+.tela-coordenacao .coord-mascote-pernas .perna-dir {
+  animation: coord-mascote-chute 0.6s ease-in-out infinite alternate-reverse;
+}
+
+/* Com notificações pendentes, dança mais animado */
+.tela-coordenacao .coord-mascote.tem-pendencia {
+  animation-duration: 0.8s;
+}
+
+.tela-coordenacao .coord-mascote.tem-pendencia .perna {
+  animation-duration: 0.4s;
+}
+
+@keyframes coord-mascote-danca {
+  0%   { transform: rotate(-6deg) translateY(0); }
+  25%  { transform: rotate(0deg) translateY(-4px); }
+  50%  { transform: rotate(6deg) translateY(0); }
+  75%  { transform: rotate(0deg) translateY(-4px); }
+  100% { transform: rotate(-6deg) translateY(0); }
+}
+
+@keyframes coord-mascote-chute {
+  from { transform: rotate(-18deg); }
+  to   { transform: rotate(14deg); }
+}
+
+/* Quem pediu menos movimento no aparelho vê o mascote parado */
+@media (prefers-reduced-motion: reduce) {
+  .tela-coordenacao .coord-mascote,
+  .tela-coordenacao .coord-mascote-pernas .perna { animation: none; }
 }
 
 .tela-coordenacao .coord-notif-item {
@@ -403,6 +534,17 @@ body.tela-coordenacao {
     margin-left: 0;
     justify-content: flex-start;
   }
+
+  /* No celular também: mascote em cima, as três categorias embaixo */
+  .tela-coordenacao .coord-notificacoes {
+    justify-content: center;
+    column-gap: 6px;
+  }
+
+  .tela-coordenacao .coord-mascote-globo { width: 74px; }
+  .tela-coordenacao .coord-mascote-pernas { width: 50px; }
+  .tela-coordenacao .coord-placa { min-width: 72px; margin-top: -12px; }
+  .tela-coordenacao .coord-placa strong { font-size: 20px; }
 
   .tela-coordenacao .coord-layout {
     flex-direction: column;
