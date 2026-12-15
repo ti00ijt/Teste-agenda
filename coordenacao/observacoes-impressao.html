@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Imprimir observações | Colégio Global</title>
+
+  <link rel="stylesheet" href="coordenacao.css">
+  <link rel="stylesheet" href="../estilos/observacoes-impressao.css">
+</head>
+
+<!-- Somente a coordenação escolhe e imprime as observações. -->
+<body class="tela-cadastro-aluno" data-perfil="coordenacao">
+
+  <header class="cadaluno-cabecalho">
+    <div class="cadaluno-container cadaluno-topo">
+      <img
+        class="cadaluno-logo"
+        src="../imagens/img.png"
+        alt="Colégio Global"
+      >
+
+      <nav aria-label="Navegação">
+        <a href="coordenacao.html" class="cadaluno-voltar acao-voltar">
+          Voltar
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="cadaluno-container cadaluno-conteudo">
+
+    <section class="nao-imprimir">
+      <h1>Imprimir observações</h1>
+      <p class="cadaluno-descricao">
+        Observações que os professores escreveram nos diários, para casos que
+        não precisam de bilhete. Escolha a turma e o período, marque só o que
+        deve sair na folha de cada aluno e toque em <strong>Imprimir</strong>.
+      </p>
+
+      <div class="cadaluno-cartao">
+        <div class="obsimp-controles">
+          <label>Turma
+            <select id="turma">
+              <option value="">Carregando turmas...</option>
+            </select>
+          </label>
+          <label>Período
+            <select id="periodo" disabled>
+              <option value="">Todo o ano</option>
+            </select>
+          </label>
+          <label>Aluno
+            <select id="aluno" disabled>
+              <option value="">Todos os alunos</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="obsimp-barra">
+          <button class="obsimp-botao" id="marcar-todas" type="button" disabled>Marcar todas</button>
+          <button class="obsimp-botao" id="desmarcar-todas" type="button" disabled>Desmarcar todas</button>
+          <label class="obsimp-opcao">
+            <input type="checkbox" id="uma-por-folha" checked>
+            Um aluno por folha
+          </label>
+          <button class="obsimp-botao principal" id="imprimir" type="button" disabled>🖨 Imprimir</button>
+        </div>
+
+        <p class="obsimp-aviso" id="mensagem" role="status" aria-live="polite"></p>
+      </div>
+
+      <div class="obsimp-alunos" id="selecao"></div>
+
+      <h2 class="obsimp-previa-titulo" id="previa-titulo" hidden>Prévia da impressão</h2>
+    </section>
+
+    <div class="obsimp-folhas uma-por-folha" id="folhas"></div>
+  </main>
+
+  <footer class="cadaluno-rodape">
+    Colégio Global • Educação unitária
+  </footer>
+
+  <script type="module" src="../scripts/observacoes-impressao.js"></script>
+  <script type="module" src="../scripts/verificar-acesso.js"></script>
+</body>
+</html>
