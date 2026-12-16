@@ -130,12 +130,18 @@
           <div class="envio-campo">
             <label for="tipo-mensagem">Tipo de mensagem</label>
 
-            <select id="tipo-mensagem" name="tipo">
+            <select id="tipo-mensagem" name="tipo" aria-describedby="ajuda-tipo">
               <option value="">Selecione</option>
-              <option value="aviso">Aviso</option>
               <option value="tarefa">Tarefa</option>
+              <option value="aviso">Aviso</option>
               <option value="bilhete">Bilhete</option>
             </select>
+
+            <small id="ajuda-tipo">
+              <b>Tarefa:</b> deveres de casa, trabalhos e atividades.<br>
+              <b>Aviso:</b> recados com antecedência, como trazer algum material.<br>
+              <b>Bilhete:</b> algo mais sério que aconteceu em sala de aula.
+            </small>
           </div>
 
           <div class="envio-campo">
